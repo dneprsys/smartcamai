@@ -1,0 +1,4 @@
+[CONST_PARAM]
+rtsp=1
+rtspaudio=1
+onvif=1

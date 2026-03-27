@@ -1,0 +1,37 @@
+{
+  "camera": {
+    "name": "Камера 1",
+    "rtsp": "rtsp://admin:say28064444@192.168.0.203:554/live/ch00_0",
+    "login": "admin",
+    "pass": "say28064444",
+    "snapshot": "https://unglazed-obediently-paris.ngrok-free.dev/snapshot",
+    "stream": "https://unglazed-obediently-paris.ngrok-free.dev/mjpeg"
+  },
+  "server": {
+    "http_port": 8765,
+    "snapshot_interval": 1.0,
+    "jpeg_quality": 80
+  },
+  "telegram": {
+    "token": "8343160499:AAGpLOfqjGWDzTAiGrdAb6Suc2dHdXTNUBA",
+    "chat_id": "294782364",
+    "notifications": true
+  },
+  "detection": {
+    "ai_enabled": true,
+    "interval_sec": 30,
+    "cooldown_sec": 120,
+    "sensitivity": "0.5",
+    "yolo_model": "yolov8s"
+  },
+  "schedule": {
+    "enabled": false,
+    "rules": []
+  },
+  "app": {
+    "lang": "ru",
+    "model": "claude-sonnet-4-20250514",
+    "max_tokens": 1000,
+    "timestamps": true
+  }
+}

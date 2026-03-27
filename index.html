@@ -1,0 +1,2204 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartCam AI Assistant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Exo+2:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0c10;--bg2:#0f1318;--bg3:#141820;
+  --surface:#1a2030;--surface2:#1f2840;
+  --border:#2a3550;--border2:#3a4a6a;
+  --accent:#00d4ff;--green:#00ff88;--red:#ff4444;--orange:#ff9900;
+  --text:#d0ddf0;--text2:#7a92b8;--text3:#4a6080;
+  --mono:'Share Tech Mono',monospace;--sans:'Exo 2',sans-serif;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);display:flex;flex-direction:column;overflow:hidden;height:100vh}
+body::after{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,212,255,.012) 2px,rgba(0,212,255,.012) 4px);pointer-events:none;z-index:9000}
+
+/* ── HEADER ── */
+header{height:60px;flex-shrink:0;background:var(--bg2);border-bottom:1px solid var(--border);padding:0 20px;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:100}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-icon{width:36px;height:36px;border:2px solid var(--accent);border-radius:6px;display:flex;align-items:center;justify-content:center;position:relative;box-shadow:0 0 12px rgba(0,212,255,.3);flex-shrink:0}
+.logo-icon::before{content:'';width:14px;height:10px;border:2px solid var(--accent);border-radius:2px}
+.logo-icon::after{content:'';position:absolute;right:-5px;top:50%;transform:translateY(-50%);border-top:4px solid transparent;border-bottom:4px solid transparent;border-left:5px solid var(--accent)}
+.logo-text{font-family:var(--mono);font-size:16px;color:var(--accent);letter-spacing:2px;text-shadow:0 0 10px rgba(0,212,255,.5)}
+.logo-sub{font-size:10px;color:var(--text3);letter-spacing:1px;text-transform:uppercase;margin-top:2px}
+.header-right{display:flex;align-items:center;gap:10px}
+.status{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;color:var(--green)}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.icon-btn{width:32px;height:32px;background:var(--bg3);border:1px solid var(--border);border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--text3);transition:all .2s;flex-shrink:0}
+.icon-btn:hover{border-color:var(--border2);color:var(--text2)}
+.burger{display:none}
+.lang-toggle{display:flex;background:var(--bg3);border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.lang-btn{padding:5px 12px;font-family:var(--mono);font-size:11px;letter-spacing:1px;cursor:pointer;border:none;background:transparent;color:var(--text3);transition:all .2s}
+.lang-btn.active{background:var(--accent);color:var(--bg);font-weight:600}
+
+/* ── LAYOUT ── */
+.app-body{display:flex;flex:1;overflow:hidden;min-height:0}
+
+/* ── SIDEBAR ── */
+.sidebar{width:240px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden;transition:transform .25s ease}
+.sidebar::-webkit-scrollbar{width:3px}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.sidebar-section{padding:14px 16px;border-bottom:1px solid var(--border);flex-shrink:0}
+.sidebar-title{font-family:var(--mono);font-size:10px;letter-spacing:2px;color:var(--text3);text-transform:uppercase;margin-bottom:10px}
+.quick-btn{display:block;width:100%;text-align:left;padding:8px 12px;margin-bottom:4px;background:var(--bg3);border:1px solid var(--border);border-radius:6px;color:var(--text2);font-family:var(--sans);font-size:12px;cursor:pointer;transition:all .2s;line-height:1.35}
+.quick-btn:hover{border-color:var(--accent);color:var(--accent);background:rgba(0,212,255,.05)}
+.quick-btn .qi{margin-right:7px}
+.quick-btn.orange{border-color:var(--orange);color:var(--orange)}
+.quick-btn.orange:hover{background:rgba(255,153,0,.08)}
+.err-btn{display:block;width:100%;text-align:left;padding:7px 12px;margin-bottom:4px;background:transparent;border:none;border-left:2px solid var(--red);border-radius:0 4px 4px 0;color:var(--text2);font-family:var(--sans);font-size:11px;cursor:pointer;transition:all .2s}
+.err-btn:hover{background:rgba(255,68,68,.08);color:#ff8888}
+.sidebar-footer{padding:14px 16px;border-top:1px solid var(--border);margin-top:auto;flex-shrink:0}
+.ver-badge{font-family:var(--mono);font-size:10px;color:var(--text3);text-align:center;line-height:1.8}
+
+/* ── STATUS PILLS ── */
+.s-pill{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:var(--bg3);border:1px solid var(--border);border-radius:6px;margin-bottom:5px}
+.s-pill-label{font-size:11px;color:var(--text2);display:flex;align-items:center;gap:6px}
+
+/* ── CAMERA STATUS ── */
+.cam-status-item{display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:var(--bg3);border:1px solid var(--border);border-radius:6px;margin-bottom:5px;cursor:pointer;transition:border-color .2s}
+.cam-status-item:hover{border-color:var(--accent)}
+.cam-status-name{font-size:11px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
+.cam-status-right{display:flex;align-items:center;gap:6px}
+.cam-status-badge{font-family:var(--mono);font-size:10px}
+.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.dot-online{background:var(--green);box-shadow:0 0 6px var(--green)}
+.dot-offline{background:var(--red);box-shadow:0 0 4px var(--red)}
+.dot-checking{background:var(--orange);animation:pulse 1s infinite}
+.dot-unknown{background:var(--border2)}
+.tg-bot-row{display:flex;align-items:center;gap:6px;padding:6px 10px;background:var(--bg3);border:1px solid var(--border);border-radius:6px;margin-bottom:8px}
+.tg-bot-dot{width:7px;height:7px;border-radius:50%;background:var(--border2);flex-shrink:0;transition:all .3s}
+.tg-bot-dot.active{background:var(--accent);box-shadow:0 0 6px var(--accent);animation:pulse 2s infinite}
+.tg-bot-label{font-size:11px;color:var(--text2)}
+
+/* ── CHAT ── */
+.chat-area{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.messages{flex:1;overflow-y:auto;min-height:0;padding:24px;display:flex;flex-direction:column;gap:16px}
+.messages::-webkit-scrollbar{width:4px}
+.messages::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+
+/* ── WELCOME ── */
+.welcome{text-align:center;padding:40px 20px 28px;animation:fadeIn .5s ease}
+.welcome-icon{font-size:52px;margin-bottom:14px;filter:drop-shadow(0 0 20px rgba(0,212,255,.4))}
+.welcome h2{font-family:var(--mono);font-size:20px;color:var(--accent);letter-spacing:3px;margin-bottom:10px;text-shadow:0 0 20px rgba(0,212,255,.3)}
+.welcome p{color:var(--text2);font-size:13px;line-height:1.65;max-width:420px;margin:0 auto 22px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:520px;margin:0 auto}
+.chip{padding:6px 14px;background:var(--surface);border:1px solid var(--border2);border-radius:20px;font-size:12px;color:var(--text2);cursor:pointer;transition:all .2s;user-select:none}
+.chip:hover{border-color:var(--accent);color:var(--accent);background:rgba(0,212,255,.08)}
+
+/* ── MESSAGES ── */
+.msg{display:flex;gap:12px;animation:slideUp .28s ease;width:100%;max-width:860px}
+.msg.user{flex-direction:row-reverse;margin-left:auto}
+.msg-av{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;align-self:flex-start}
+.msg.user .msg-av{background:var(--surface2);border:1px solid var(--border2)}
+.msg.bot .msg-av{background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.3);box-shadow:0 0 10px rgba(0,212,255,.1)}
+.msg-bub{padding:12px 16px;border-radius:12px;font-size:14px;line-height:1.65;max-width:calc(100% - 46px);word-break:break-word}
+.msg.user .msg-bub{background:var(--surface2);border:1px solid var(--border2);border-top-right-radius:4px;color:var(--text);white-space:pre-wrap}
+.msg.bot .msg-bub{background:var(--surface);border:1px solid var(--border);border-top-left-radius:4px;color:var(--text)}
+.msg-bub.err{border-color:rgba(255,68,68,.4)}
+.msg-bub p{margin-bottom:6px}.msg-bub p:last-child{margin-bottom:0}
+.msg-bub ol{padding-left:22px;margin:8px 0;list-style:decimal}
+.msg-bub ul{padding-left:22px;margin:8px 0;list-style:disc}
+.msg-bub li{margin:5px 0;line-height:1.55}
+.msg-bub code{font-family:var(--mono);font-size:12px;background:rgba(0,0,0,.4);padding:2px 6px;border-radius:3px;color:var(--green);word-break:break-all}
+.msg-bub strong{color:var(--accent);font-weight:600}
+.msg-bub em{color:var(--text2);font-style:italic}
+.msg-bub .path{font-family:var(--mono);font-size:11px;color:var(--orange);background:rgba(255,153,0,.08);padding:2px 6px;border-radius:3px;word-break:break-all}
+.msg-bub .nav{color:var(--accent);font-weight:500}
+.msg-ts{font-family:var(--mono);font-size:10px;color:var(--text3);margin-top:4px;padding:0 2px;align-self:flex-end}
+.msg.user .msg-ts{text-align:right}
+
+/* ── TYPING ── */
+.typing{display:flex;gap:5px;padding:4px 2px;align-items:center}
+.typing span{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:bounce 1.2s infinite;opacity:.6}
+.typing span:nth-child(2){animation-delay:.2s}
+.typing span:nth-child(3){animation-delay:.4s}
+@keyframes bounce{0%,60%,100%{transform:translateY(0);opacity:.6}30%{transform:translateY(-6px);opacity:1}}
+
+/* ── INPUT ── */
+.input-area{padding:14px 24px 18px;border-top:1px solid var(--border);background:var(--bg2);flex-shrink:0}
+.input-wrap{display:flex;gap:10px;align-items:flex-end;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:10px 10px 10px 16px;transition:border-color .2s,box-shadow .2s}
+.input-wrap:focus-within{border-color:var(--accent);box-shadow:0 0 0 1px rgba(0,212,255,.15)}
+.input-wrap.shake{animation:shake .3s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+textarea{flex:1;background:transparent;border:none;outline:none;color:var(--text);font-family:var(--sans);font-size:14px;resize:none;min-height:22px;max-height:120px;line-height:1.5}
+textarea::placeholder{color:var(--text3)}
+.send-btn{width:38px;height:38px;background:var(--accent);border:none;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;color:var(--bg);font-size:16px}
+.send-btn:hover:not(:disabled){background:#00b8e0;transform:scale(1.05)}
+.send-btn:active:not(:disabled){transform:scale(.95)}
+.send-btn:disabled{opacity:.35;cursor:not-allowed}
+.input-hint{font-size:11px;color:var(--text3);margin-top:8px;text-align:center;font-family:var(--mono)}
+
+/* ── MODAL BASE ── */
+.modal-overlay{display:none;position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.8);backdrop-filter:blur(4px);align-items:center;justify-content:center}
+.modal-overlay.open{display:flex;animation:fadeIn .2s ease}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:14px;width:520px;max-width:calc(100vw - 24px);max-height:calc(100vh - 48px);display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.7),0 0 0 1px rgba(0,212,255,.08);animation:slideUp .25s ease;overflow:hidden}
+.modal-header{padding:14px 20px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.modal-title{font-family:var(--mono);font-size:13px;color:var(--accent);letter-spacing:1.5px}
+.modal-close{width:28px;height:28px;border-radius:6px;background:transparent;border:1px solid var(--border);color:var(--text3);cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:all .2s}
+.modal-close:hover{border-color:var(--red);color:var(--red)}
+
+/* ── SETTINGS TABS ── */
+.tabs{display:flex;background:var(--bg3);border-bottom:1px solid var(--border);flex-shrink:0;overflow-x:auto}
+.tabs::-webkit-scrollbar{height:0}
+.tab-btn{padding:9px 14px;font-family:var(--mono);font-size:10px;letter-spacing:1px;cursor:pointer;border:none;background:transparent;color:var(--text3);transition:all .2s;white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab-btn:hover{color:var(--text2)}
+.tab-btn.active{color:var(--accent);border-bottom-color:var(--accent)}
+.tab-panel{display:none}
+.tab-panel.active{display:flex;flex-direction:column;gap:14px}
+.modal-body{padding:18px;overflow-y:auto;flex:1}
+.modal-body::-webkit-scrollbar{width:3px}
+.modal-body::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.modal-footer{padding:12px 18px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end;flex-shrink:0}
+
+/* ── FORM CONTROLS ── */
+.setting-row{display:flex;flex-direction:column;gap:6px}
+.setting-label{font-size:10px;color:var(--text3);font-family:var(--mono);letter-spacing:1.5px;text-transform:uppercase}
+.setting-hint{font-size:11px;color:var(--text3);line-height:1.4;margin-top:2px}
+.setting-select,.setting-input{width:100%;padding:9px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--sans);font-size:13px;outline:none;transition:border-color .2s;cursor:pointer}
+.setting-select:focus,.setting-input:focus{border-color:var(--accent)}
+.setting-input::placeholder{color:var(--text3)}
+.setting-select option{background:var(--bg2)}
+.input-pw{position:relative}
+.input-pw .setting-input{padding-right:40px}
+.eye-btn{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text3);cursor:pointer;font-size:14px;padding:4px}
+.eye-btn:hover{color:var(--text2)}
+
+/* ── TOGGLE ── */
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--bg3);border:1px solid var(--border);border-radius:8px}
+.toggle-info{display:flex;flex-direction:column;gap:2px}
+.toggle-name{font-size:13px;color:var(--text)}
+.toggle-sub{font-size:11px;color:var(--text3)}
+.toggle{width:40px;height:22px;border-radius:11px;background:var(--border2);border:none;cursor:pointer;position:relative;transition:background .2s;flex-shrink:0}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s}
+.toggle.on{background:var(--accent)}
+.toggle.on::after{transform:translateX(18px)}
+
+/* ── CAMERA CARD ── */
+.cam-card{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
+.cam-card-header{display:flex;align-items:center;justify-content:space-between}
+.cam-card-title{font-family:var(--mono);font-size:11px;color:var(--text2);letter-spacing:1px}
+.cam-del-btn{background:none;border:none;cursor:pointer;color:var(--text3);font-size:13px;transition:color .2s;padding:2px 6px}
+.cam-del-btn:hover{color:var(--red)}
+.cam-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.add-cam-btn{width:100%;padding:9px;background:transparent;border:1px dashed var(--border2);border-radius:8px;color:var(--text3);font-family:var(--sans);font-size:12px;cursor:pointer;transition:all .2s}
+.add-cam-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+/* ── TEST / RESULT ── */
+.test-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.test-btn{padding:7px 14px;background:transparent;border:1px solid var(--border2);border-radius:8px;color:var(--text2);font-family:var(--sans);font-size:12px;cursor:pointer;transition:all .2s}
+.test-btn:hover{border-color:var(--accent);color:var(--accent)}
+.test-btn.orange{border-color:var(--orange);color:var(--orange)}
+.test-btn.orange:hover{background:rgba(255,153,0,.08)}
+.test-result{font-family:var(--mono);font-size:11px;padding:7px 10px;border-radius:6px;display:none;margin-top:4px;line-height:1.5}
+.test-result.ok{background:rgba(0,255,136,.08);color:var(--green);border:1px solid rgba(0,255,136,.2);display:block}
+.test-result.fail{background:rgba(255,68,68,.08);color:var(--red);border:1px solid rgba(255,68,68,.2);display:block}
+.snap-preview{width:100%;border-radius:8px;border:1px solid var(--border);margin-top:6px;display:none}
+
+/* ── SCHEDULE ── */
+.sched-card{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
+.sched-card-header{display:flex;align-items:center;justify-content:space-between}
+.sched-card-title{font-family:var(--mono);font-size:11px;color:var(--text2);letter-spacing:1px}
+.days-row{display:flex;gap:5px;flex-wrap:wrap}
+.day-btn{width:34px;height:30px;border-radius:6px;background:var(--bg);border:1px solid var(--border);color:var(--text3);font-family:var(--mono);font-size:10px;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center}
+.day-btn.on{background:rgba(0,212,255,.15);border-color:var(--accent);color:var(--accent)}
+.time-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sched-status{font-family:var(--mono);font-size:10px;padding:4px 8px;border-radius:4px;margin-top:2px;display:inline-block}
+.sched-active{background:rgba(0,255,136,.1);color:var(--green);border:1px solid rgba(0,255,136,.2)}
+.sched-inactive{background:rgba(74,96,128,.1);color:var(--text3);border:1px solid var(--border)}
+.add-sched-btn{width:100%;padding:9px;background:transparent;border:1px dashed var(--border2);border-radius:8px;color:var(--text3);font-family:var(--sans);font-size:12px;cursor:pointer;transition:all .2s}
+.add-sched-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+/* ── STREAM MODAL ── */
+.stream-modal-overlay{display:none;position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.95);backdrop-filter:blur(8px);align-items:center;justify-content:center;flex-direction:column}
+.stream-modal-overlay.open{display:flex;animation:fadeIn .2s ease}
+.stream-header{width:100%;max-width:900px;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.stream-cam-name{font-family:var(--mono);font-size:14px;color:var(--accent);letter-spacing:1px}
+.stream-controls{display:flex;gap:10px;align-items:center}
+.stream-btn{padding:6px 14px;border-radius:7px;background:transparent;border:1px solid var(--border2);color:var(--text2);font-family:var(--mono);font-size:11px;cursor:pointer;transition:all .2s}
+.stream-btn:hover{border-color:var(--accent);color:var(--accent)}
+.stream-btn.close-btn:hover{border-color:var(--red);color:var(--red)}
+.stream-body{flex:1;width:100%;max-width:900px;display:flex;align-items:center;justify-content:center;padding:0 20px;position:relative}
+.stream-img{max-width:100%;max-height:calc(100vh - 140px);border-radius:10px;border:1px solid var(--border2);object-fit:contain;background:var(--bg3)}
+.stream-canvas{max-width:100%;max-height:calc(100vh - 140px);border-radius:10px;border:1px solid var(--border2);display:none}
+.stream-error{text-align:center;color:var(--text3);font-family:var(--mono);font-size:12px;padding:40px;display:none}
+.stream-error .err-icon{font-size:40px;display:block;margin-bottom:12px}
+.stream-footer{width:100%;max-width:900px;padding:10px 20px;display:flex;align-items:center;gap:16px;flex-shrink:0}
+.stream-status{font-family:var(--mono);font-size:11px;display:flex;align-items:center;gap:6px}
+.stream-dot{width:7px;height:7px;border-radius:50%;background:var(--border2);flex-shrink:0}
+.stream-dot.live{background:var(--red);box-shadow:0 0 6px var(--red);animation:pulse 1.5s infinite}
+.stream-dot.loading{background:var(--orange);animation:pulse 1s infinite}
+.stream-info{font-family:var(--mono);font-size:10px;color:var(--text3);margin-left:auto}
+
+/* ── BUTTONS ── */
+.btn-cancel{padding:8px 18px;border-radius:8px;background:transparent;border:1px solid var(--border);color:var(--text2);font-family:var(--sans);font-size:13px;cursor:pointer;transition:all .2s}
+.btn-cancel:hover{border-color:var(--border2);color:var(--text)}
+.btn-save{padding:8px 18px;border-radius:8px;background:var(--accent);border:none;color:var(--bg);font-family:var(--sans);font-size:13px;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-save:hover{background:#00b8e0}
+
+/* ── AI DETECTION STATUS ── */
+.ai-detect-panel{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin-bottom:6px}
+.ai-detect-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.ai-detect-label{font-size:11px;color:var(--text2);display:flex;align-items:center;gap:6px}
+.ai-detect-dot{width:8px;height:8px;border-radius:50%;background:var(--border2);flex-shrink:0;transition:all .3s}
+.ai-detect-dot.scanning{background:var(--accent);box-shadow:0 0 6px var(--accent);animation:pulse 1s infinite}
+.ai-detect-dot.detected{background:var(--red);box-shadow:0 0 8px var(--red);animation:pulse .5s infinite}
+.ai-detect-dot.clear{background:var(--green);box-shadow:0 0 5px var(--green)}
+.ai-detect-info{font-family:var(--mono);font-size:10px;color:var(--text3);line-height:1.5;margin-top:4px}
+.ai-detect-last{font-family:var(--mono);font-size:10px;color:var(--text3);margin-top:3px}
+
+/* ── CORNERS ── */
+.c-tl,.c-br{position:fixed;width:36px;height:36px;pointer-events:none;z-index:8999;opacity:.22}
+.c-tl{top:0;left:0;border-top:2px solid var(--accent);border-left:2px solid var(--accent)}
+.c-br{bottom:0;right:0;border-bottom:2px solid var(--accent);border-right:2px solid var(--accent)}
+
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+@media(max-width:640px){
+  .sidebar{position:fixed;top:60px;left:0;bottom:0;z-index:500;transform:translateX(-100%);box-shadow:4px 0 24px rgba(0,0,0,.5)}
+  .sidebar.open{transform:translateX(0)}
+  .burger{display:flex}
+  .logo-sub{display:none}
+  header{padding:0 14px}
+  .messages{padding:14px}
+  .input-area{padding:10px 14px 14px}
+  .msg{max-width:100%}
+  .sidebar-overlay{display:none;position:fixed;inset:0;z-index:499;background:rgba(0,0,0,.5)}
+  .sidebar-overlay.open{display:block}
+  .cam-row{grid-template-columns:1fr}
+  .time-row{grid-template-columns:1fr}
+}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--surface2);border:1px solid var(--green);border-radius:8px;padding:10px 20px;font-family:var(--mono);font-size:12px;color:var(--green);opacity:0;transition:all .3s;z-index:9999;white-space:nowrap;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="c-tl"></div>
+<div class="c-br"></div>
+<div class="sidebar-overlay" id="overlay" onclick="closeSidebar()"></div>
+
+<!-- ===== STREAM MODAL ===== -->
+<div class="stream-modal-overlay" id="stream-modal">
+  <div class="stream-header">
+    <span class="stream-cam-name" id="stream-cam-name">📷 CAMERA</span>
+    <div class="stream-controls">
+      <button class="stream-btn" onclick="cycleStreamMode()" id="stream-mode-btn">MJPEG</button>
+      <button class="stream-btn" onclick="toggleFullscreen()">⛶ Fullscreen</button>
+      <button class="stream-btn close-btn" onclick="closeStream()">✕ Закрыть</button>
+    </div>
+  </div>
+  <div class="stream-body" id="stream-body">
+    <img class="stream-img" id="stream-img" src="" alt="" onerror="showStreamError()">
+    <canvas class="stream-canvas" id="stream-canvas"></canvas>
+    <div class="stream-error" id="stream-error">
+      <span class="err-icon">📷</span>
+      <span id="stream-error-msg">Не удалось подключиться к камере</span><br><br>
+      <span id="stream-error-hint" style="font-size:11px;line-height:1.8"></span>
+      <div style="margin-top:14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <button class="stream-btn" onclick="retryStream()">🔄 Повторить</button>
+        <button class="stream-btn" onclick="openCamDirect()">🔗 Открыть напрямую</button>
+      </div>
+    </div>
+  </div>
+  <div class="stream-footer">
+    <div class="stream-status">
+      <div class="stream-dot" id="stream-dot"></div>
+      <span id="stream-status-txt">Подключение...</span>
+    </div>
+    <div class="stream-info" id="stream-info"></div>
+  </div>
+</div>
+
+<!-- ===== SETTINGS MODAL ===== -->
+<div class="modal-overlay" id="settings-modal" onclick="onOverlayClick(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="ms-title">⚙ НАСТРОЙКИ</span>
+      <button class="modal-close" onclick="closeSettings()">✕</button>
+    </div>
+    <div class="tabs" id="settings-tabs">
+      <button class="tab-btn active" data-tab="general"   id="tab-general">🔧 ОБЩИЕ</button>
+      <button class="tab-btn"        data-tab="telegram"  id="tab-telegram">📱 TELEGRAM</button>
+      <button class="tab-btn"        data-tab="cameras"   id="tab-cameras">📷 КАМЕРЫ</button>
+      <button class="tab-btn"        data-tab="detection" id="tab-detection">🎯 ДЕТЕКЦИЯ</button>
+      <button class="tab-btn"        data-tab="schedule"  id="tab-schedule">🕐 РАСПИСАНИЕ</button>
+    </div>
+    <div class="modal-body">
+
+      <!-- GENERAL -->
+      <div class="tab-panel active" id="panel-general">
+        <div class="setting-row">
+          <div class="setting-label" id="lb-lang">Язык интерфейса</div>
+          <select class="setting-select" id="s-lang">
+            <option value="ru">🇷🇺 Русский</option>
+            <option value="uk">🇺🇦 Українська</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label" id="lb-model">Модель AI</div>
+          <select class="setting-select" id="s-model">
+            <option value="claude-sonnet-4-20250514">Claude Sonnet 4 — умнее, точнее</option>
+            <option value="claude-haiku-4-5-20251001">Claude Haiku 4.5 — быстрее, легче</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label" id="lb-tokens">Длина ответа</div>
+          <select class="setting-select" id="s-tokens">
+            <option value="600">Короткий (600)</option>
+            <option value="1000" selected>Стандартный (1000)</option>
+            <option value="1500">Развёрнутый (1500)</option>
+          </select>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info"><span class="toggle-name" id="lb-ts">Временные метки</span><span class="toggle-sub" id="lb-ts-sub">Время у каждого сообщения</span></div>
+          <button class="toggle on" id="t-ts" onclick="this.classList.toggle('on')"></button>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info"><span class="toggle-name" id="lb-hist">Сохранять историю</span><span class="toggle-sub" id="lb-hist-sub">Восстанавливать при перезагрузке</span></div>
+          <button class="toggle" id="t-hist" onclick="this.classList.toggle('on')"></button>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label" id="lb-ai-interval">Интервал AI-сканирования</div>
+          <select class="setting-select" id="s-ai-interval">
+            <option value="5">Каждые 5 сек (высокая нагрузка)</option>
+            <option value="10" selected>Каждые 10 сек — рекомендуется</option>
+            <option value="30">Каждые 30 сек</option>
+            <option value="60">Каждую минуту</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label" id="lb-ai-cooldown">Кулдаун оповещений</div>
+          <select class="setting-select" id="s-ai-cooldown">
+            <option value="30">30 сек между оповещениями</option>
+            <option value="60" selected>1 минута</option>
+            <option value="300">5 минут</option>
+            <option value="600">10 минут</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- TELEGRAM -->
+      <div class="tab-panel" id="panel-telegram">
+        <div class="setting-row">
+          <div class="setting-label" id="lb-tg-token">Bot Token</div>
+          <div class="input-pw"><input class="setting-input" type="password" id="s-tg-token" placeholder="123456:ABC-DEF..."><button class="eye-btn" onclick="togglePw('s-tg-token',this)">👁</button></div>
+          <div class="setting-hint" id="lb-tg-token-hint">Получить у @BotFather в Telegram</div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label" id="lb-tg-chat">Chat ID</div>
+          <input class="setting-input" type="text" id="s-tg-chat" placeholder="-100123456789">
+          <div class="setting-hint" id="lb-tg-chat-hint">Узнать у @userinfobot</div>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info"><span class="toggle-name" id="lb-tg-notif">Уведомления включены</span><span class="toggle-sub" id="lb-tg-notif-sub">Отправлять при срабатывании</span></div>
+          <button class="toggle on" id="t-tg-notif" onclick="this.classList.toggle('on')"></button>
+        </div>
+        <div class="test-row">
+          <button class="test-btn" onclick="testTelegram()">📤 <span id="lb-tg-test">Тест соединения</span></button>
+        </div>
+        <div class="test-result" id="tg-test-result"></div>
+      </div>
+
+      <!-- CAMERAS -->
+      <div class="tab-panel" id="panel-cameras">
+        <div id="cam-cards"></div>
+        <button class="add-cam-btn" id="add-cam-btn" onclick="addCamCard()">＋ Добавить камеру</button>
+      </div>
+
+      <!-- DETECTION -->
+      <div class="tab-panel" id="panel-detection">
+        <div class="toggle-row">
+          <div class="toggle-info"><span class="toggle-name" id="lb-det">AI-детекция объектов</span><span class="toggle-sub" id="lb-det-sub">YOLOv8 — обнаружение людей</span></div>
+          <button class="toggle on" id="t-det" onclick="this.classList.toggle('on');syncPills()"></button>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info"><span class="toggle-name" id="lb-face">Распознавание лиц</span><span class="toggle-sub" id="lb-face-sub">Идентификация по базе</span></div>
+          <button class="toggle" id="t-face" onclick="this.classList.toggle('on');syncPills()"></button>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info"><span class="toggle-name" id="lb-alert">Оповещения</span><span class="toggle-sub" id="lb-alert-sub">Уведомления при срабатывании</span></div>
+          <button class="toggle on" id="t-alert" onclick="this.classList.toggle('on');syncPills()"></button>
+        </div>
+        <div class="toggle-row">
+          <div class="toggle-info"><span class="toggle-name" id="lb-rec">Автозапись</span><span class="toggle-sub" id="lb-rec-sub">15 сек при срабатывании</span></div>
+          <button class="toggle on" id="t-rec" onclick="this.classList.toggle('on');syncPills()"></button>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label" id="lb-sens">Чувствительность</div>
+          <select class="setting-select" id="s-sens">
+            <option value="0.3">Высокая (0.3)</option>
+            <option value="0.5" selected>Средняя (0.5) — рекомендуется</option>
+            <option value="0.7">Низкая (0.7)</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label" id="lb-yolo">Модель YOLOv8</div>
+          <select class="setting-select" id="s-yolo">
+            <option value="yolov8n">yolov8n — быстрая (CPU)</option>
+            <option value="yolov8s" selected>yolov8s — баланс</option>
+            <option value="yolov8m">yolov8m — точная (GPU)</option>
+            <option value="yolov8l">yolov8l — очень точная</option>
+            <option value="yolov8x">yolov8x — максимум</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- AI DETECTION PANEL (injected into Detection tab) -->
+      <div style="height:1px;background:var(--border);margin:4px 0" id="ai-det-divider"></div>
+      <div class="toggle-row" id="ai-det-toggle-row">
+        <div class="toggle-info">
+          <span class="toggle-name" id="lb-ai-det">AI-детекция в браузере</span>
+          <span class="toggle-sub" id="lb-ai-det-sub">Claude Vision анализирует снимки с камеры</span>
+        </div>
+        <button class="toggle" id="t-ai-det" onclick="this.classList.toggle('on');updateAiDetUI()"></button>
+      </div>
+      <div id="ai-det-box" style="display:none;flex-direction:column;gap:12px;padding:14px;background:var(--bg3);border:1px solid var(--border);border-radius:10px">
+        <div class="cam-row">
+          <div class="setting-row">
+            <div class="setting-label" id="lb-detect-interval">Интервал</div>
+            <select class="setting-select" id="s-detect-interval">
+              <option value="10">10 сек</option>
+              <option value="30" selected>30 сек</option>
+              <option value="60">1 мин</option>
+              <option value="120">2 мин</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <div class="setting-label" id="lb-detect-cooldown">Пауза</div>
+            <select class="setting-select" id="s-detect-cooldown">
+              <option value="30">30 сек</option>
+              <option value="60">1 мин</option>
+              <option value="120" selected>2 мин</option>
+              <option value="300">5 мин</option>
+            </select>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-label" id="lb-detect-cam">Камера</div>
+          <select class="setting-select" id="s-detect-cam"><option value="0">Камера 1</option></select>
+        </div>
+        <div style="background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:12px">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
+            <div class="dot dot-unknown" id="ai-det-dot"></div>
+            <span style="font-size:12px;color:var(--text2)" id="ai-det-status-txt">Не активен</span>
+          </div>
+          <div style="font-size:11px;color:var(--text3);margin-bottom:10px" id="ai-det-last-check"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="test-btn" onclick="runDetectionNow()" id="ai-det-run-btn">Проверить сейчас</button>
+            <button class="test-btn" id="ai-det-toggle-btn" onclick="toggleAiDetector()" style="border-color:var(--green);color:var(--green)">Запустить</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCHEDULE -->
+      <div class="tab-panel" id="panel-schedule">
+        <div class="toggle-row">
+          <div class="toggle-info"><span class="toggle-name" id="lb-sched-en">Расписание включено</span><span class="toggle-sub" id="lb-sched-en-sub">Авто-ARM/DISARM по времени</span></div>
+          <button class="toggle" id="t-sched-en" onclick="this.classList.toggle('on')"></button>
+        </div>
+        <div id="sched-cards"></div>
+        <button class="add-sched-btn" id="add-sched-btn" onclick="addSchedCard()">＋ Добавить правило</button>
+      </div>
+
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" id="ms-cancel" onclick="closeSettings()">Отмена</button>
+      <button class="btn-save"   id="ms-save"   onclick="saveSettings()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== HEADER ===== -->
+<header>
+  <div class="logo">
+    <button class="icon-btn burger" onclick="toggleSidebar()">☰</button>
+    <div class="logo-icon"></div>
+    <div><div class="logo-text">SMARTCAM</div><div class="logo-sub">AI Assistant v2.0</div></div>
+  </div>
+  <div class="header-right">
+    <div class="status"><div class="status-dot"></div><span>ONLINE</span></div>
+    <button class="icon-btn" onclick="openSettings()" title="Настройки">⚙️</button>
+    <button class="icon-btn" onclick="clearChat()"    title="Очистить">🗑</button>
+    <div class="lang-toggle">
+      <button class="lang-btn active" id="btn-ru" onclick="setLang('ru')">RU</button>
+      <button class="lang-btn"        id="btn-uk" onclick="setLang('uk')">UA</button>
+    </div>
+  </div>
+</header>
+
+<div class="app-body">
+  <!-- ===== SIDEBAR ===== -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-title" id="sb-quick">⚡ Быстрые вопросы</div>
+      <button class="quick-btn" onclick="sq('add_camera')">      <span class="qi">📷</span><span id="q0">Добавить камеру</span></button>
+      <button class="quick-btn" onclick="sq('setup_telegram')">  <span class="qi">📱</span><span id="q1">Telegram уведомления</span></button>
+      <button class="quick-btn" onclick="sq('detection_zone')">  <span class="qi">🎯</span><span id="q2">Зоны детекции</span></button>
+      <button class="quick-btn" onclick="sq('cloud_storage')">   <span class="qi">☁️</span><span id="q3">Облачное хранилище</span></button>
+      <button class="quick-btn" onclick="sq('schedule')">        <span class="qi">🕐</span><span id="q4">Расписание работы</span></button>
+      <button class="quick-btn" onclick="sq('face_recognition')"><span class="qi">👤</span><span id="q5">Распознавание лиц</span></button>
+      <button class="quick-btn" onclick="sq('event_history')">   <span class="qi">📋</span><span id="q6">История событий</span></button>
+      <button class="quick-btn" onclick="sq('gpu_settings')">    <span class="qi">⚡</span><span id="q7">Настройка GPU</span></button>
+      <button class="quick-btn" onclick="sq('backup_settings')"> <span class="qi">💾</span><span id="q8">Бэкап настроек</span></button>
+      <button class="quick-btn" onclick="sq('install_guide')">   <span class="qi">🚀</span><span id="q9">Установка</span></button>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-title" id="sb-err">🔴 Диагностика</div>
+      <button class="err-btn" onclick="sq('err_camera')">  <span id="e0">Камера не подключается</span></button>
+      <button class="err-btn" onclick="sq('err_telegram')"><span id="e1">Нет уведомлений</span></button>
+      <button class="err-btn" onclick="sq('err_stream')">  <span id="e2">Камера зависает</span></button>
+      <button class="err-btn" onclick="sq('err_storage')"> <span id="e3">Ошибка записи S3</span></button>
+      <button class="err-btn" onclick="sq('err_zones')">   <span id="e4">Зоны не срабатывают</span></button>
+      <button class="err-btn" onclick="sq('err_faces')">   <span id="e5">Ошибка лиц</span></button>
+      <button class="err-btn" onclick="sq('err_yolo')">    <span id="e6">Ошибка AI/YOLOv8</span></button>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-title" id="sb-sys">📊 Статус системы</div>
+      <div class="s-pill"><span class="s-pill-label">🎯 <span id="pl-det">Детекция</span></span><button class="toggle on" id="pill-det" onclick="pillToggle(this,'t-det')"></button></div>
+      <div class="s-pill"><span class="s-pill-label">👤 <span id="pl-face">Лица</span></span><button class="toggle" id="pill-face" onclick="pillToggle(this,'t-face')"></button></div>
+      <div class="s-pill"><span class="s-pill-label">🔔 <span id="pl-alert">Оповещения</span></span><button class="toggle on" id="pill-alert" onclick="pillToggle(this,'t-alert')"></button></div>
+      <div class="s-pill"><span class="s-pill-label">⏺ <span id="pl-rec">Запись</span></span><button class="toggle on" id="pill-rec" onclick="pillToggle(this,'t-rec')"></button></div>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-title" id="sb-cams">📡 Камеры</div>
+      <div class="tg-bot-row"><div class="tg-bot-dot" id="tg-bot-dot"></div><span class="tg-bot-label" id="tg-bot-label">Бот не активен</span></div>
+      <div id="cam-status-list"><div style="font-size:11px;color:var(--text3);padding:2px 0" id="no-cams-msg">Камеры не настроены</div></div>
+    </div>
+    <div class="sidebar-section" id="ai-detect-section">
+      <div class="sidebar-title" id="sb-ai-detect">🤖 AI Детекция</div>
+      <div class="ai-detect-panel">
+        <div class="ai-detect-row">
+          <span class="ai-detect-label">
+            <span class="ai-detect-dot" id="ai-dot"></span>
+            <span id="ai-status-txt">Остановлена</span>
+          </span>
+          <button class="toggle" id="ai-detect-toggle" onclick="toggleAiDetection()"></button>
+        </div>
+        <div class="ai-detect-info" id="ai-detect-info">Камера не настроена</div>
+        <div class="ai-detect-last" id="ai-detect-last"></div>
+      </div>
+    </div>
+    <div class="sidebar-section" id="sb-ai-det-section">
+      <div class="sidebar-title" id="sb-ai-det-title">🤖 AI ДЕТЕКЦИЯ</div>
+      <div style="display:flex;align-items:center;gap:8px;padding:6px 10px;background:var(--bg3);border:1px solid var(--border);border-radius:6px;margin-bottom:5px">
+        <div class="dot dot-unknown" id="sb-ai-dot"></div>
+        <span style="font-size:11px;color:var(--text2)" id="sb-ai-status">Не активна</span>
+        <button class="toggle" id="sb-ai-toggle" onclick="sbAiToggle()" style="margin-left:auto"></button>
+      </div>
+      <div style="font-size:10px;color:var(--text3);font-family:var(--mono);padding:2px 4px" id="sb-ai-last"></div>
+    </div>
+    <div class="sidebar-section">
+      <button class="quick-btn orange" onclick="quickSendAlert()"><span class="qi">🔔</span><span id="sb-test-alert">Тест оповещения</span></button>
+    </div>
+    <div class="sidebar-footer">
+      <div class="ver-badge">SmartCam Assistant v2.0<br>Powered by Claude AI</div>
+    </div>
+  </nav>
+
+  <!-- ===== CHAT ===== -->
+  <div class="chat-area">
+    <div class="messages" id="messages">
+      <div class="welcome" id="welcome">
+        <div class="welcome-icon">🎥</div>
+        <h2 id="w-title">SMARTCAM ASSISTANT</h2>
+        <p id="w-desc">Встроенный AI-ассистент системы видеонаблюдения SmartCam. Задайте вопрос или выберите тему из списка слева.</p>
+        <div class="chips">
+          <span class="chip" onclick="sq('add_camera')"      id="c0">📷 Добавить камеру</span>
+          <span class="chip" onclick="sq('err_camera')"      id="c1">🔴 Камера не работает</span>
+          <span class="chip" onclick="sq('setup_telegram')"  id="c2">📱 Настроить Telegram</span>
+          <span class="chip" onclick="sq('gpu_settings')"    id="c3">⚡ Настройки GPU</span>
+          <span class="chip" onclick="sq('backup_settings')" id="c4">💾 Бэкап настроек</span>
+          <span class="chip" onclick="sq('install_guide')"   id="c5">🚀 Установка</span>
+        </div>
+      </div>
+    </div>
+    <div class="input-area">
+      <div class="input-wrap" id="input-wrap">
+        <textarea id="input" rows="1" placeholder="Напишите вопрос по SmartCam..." onkeydown="onKey(event)" oninput="resizeTa(this)"></textarea>
+        <button class="send-btn" id="send-btn" onclick="sendMsg()">➤</button>
+      </div>
+      <div class="input-hint" id="hint">Enter — отправить · Shift+Enter — перенос строки</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ================================================================
+// TRANSLATIONS
+// ================================================================
+const T = {
+ru:{
+  sbQuick:'⚡ Быстрые вопросы',sbErr:'🔴 Диагностика',sbSys:'📊 Статус системы',
+  sbCams:'📡 Камеры',noCams:'Камеры не настроены',
+  tgBotActive:'Бот активен — ждёт команд',tgBotInactive:'Бот не активен',
+  wTitle:'SMARTCAM ASSISTANT',
+  wDesc:'Встроенный AI-ассистент системы видеонаблюдения SmartCam. Задайте вопрос или выберите тему из списка слева.',
+  ph:'Напишите вопрос по SmartCam...',hint:'Enter — отправить · Shift+Enter — перенос строки',
+  offTopic:'Я помогаю только с вопросами по SmartCam. Чем могу помочь в рамках приложения?',
+  netErr:'⚠️ Ошибка соединения. Проверьте сеть и попробуйте снова.',
+  q:['Добавить камеру','Telegram уведомления','Зоны детекции','Облачное хранилище','Расписание работы','Распознавание лиц','История событий','Настройка GPU','Бэкап настроек','Установка'],
+  e:['Камера не подключается','Нет уведомлений','Камера зависает','Ошибка записи S3','Зоны не срабатывают','Ошибка лиц','Ошибка AI/YOLOv8'],
+  c:['📷 Добавить камеру','🔴 Камера не работает','📱 Настроить Telegram','⚡ Настройки GPU','💾 Бэкап настроек','🚀 Установка'],
+  plDet:'Детекция',plFace:'Лица',plAlert:'Оповещения',plRec:'Запись',
+  sbTestAlert:'Тест оповещения',
+  sbAiDetTitle:'🤖 AI Детекция',
+  statusOnline:'онлайн',statusOffline:'офлайн',statusChecking:'проверка',
+  // Modal
+  msTitle:'⚙ НАСТРОЙКИ',
+  tabGen:'🔧 ОБЩИЕ',tabTg:'📱 TELEGRAM',tabCam:'📷 КАМЕРЫ',tabDet:'🎯 ДЕТЕКЦИЯ',tabSched:'🕐 РАСПИСАНИЕ',
+  lbLang:'Язык интерфейса',lbModel:'Модель AI',lbTokens:'Длина ответа',
+  lbTs:'Временные метки',lbTsSub:'Время у каждого сообщения',
+  lbHist:'Сохранять историю',lbHistSub:'Восстанавливать при перезагрузке',
+  lbTgToken:'Bot Token',lbTgTokenHint:'Получить у @BotFather в Telegram',
+  lbTgChat:'Chat ID',lbTgChatHint:'Узнать у @userinfobot',
+  lbTgNotif:'Уведомления включены',lbTgNotifSub:'Отправлять при срабатывании',
+  lbTgTest:'Тест соединения',
+  tgTestOk:'✓ Тест успешен! Сообщение отправлено.',tgTestNoData:'✗ Введите токен и Chat ID.',
+  lbDet:'AI-детекция объектов',lbDetSub:'YOLOv8 — обнаружение людей',
+  lbFace:'Распознавание лиц',lbFaceSub:'Идентификация по базе',
+  lbAlertT:'Оповещения',lbAlertSub:'Уведомления при срабатывании',
+  lbRec:'Автозапись',lbRecSub:'15 сек при срабатывании',
+  lbSens:'Чувствительность',lbYolo:'Модель YOLOv8',
+  lbSchedEn:'Расписание включено',lbSchedEnSub:'Авто-ARM/DISARM по времени',
+  msCancel:'Отмена',msSave:'Сохранить',
+  camCard:'Камера',camName:'Название',camRtsp:'RTSP URL',
+  camLogin:'Логин',camPass:'Пароль',camSnapshot:'Snapshot URL',camStream:'Stream URL (MJPEG)',
+  addCam:'＋ Добавить камеру',
+  btnTestSnap:'📸 Тест снимка',btnTestAlert:'🔔 Тест оповещения',btnView:'📺 Просмотр',
+  snapOk:'✓ Snapshot URL работает! Фото будет отправляться в Telegram.',
+  snapCors:'⚠️ Камера доступна, но из-за CORS фото идёт как текст.',
+  snapFail:'✗ Недоступен. Проверьте URL и WiFi-подключение.',
+  snapNoUrl:'✗ Введите Snapshot URL.',
+  snapMixed:'⚠️ Сайт HTTPS, камера HTTP — браузер блокирует. ✅ Снимок работает только в домашней WiFi.',
+  alertSent:'✓ Оповещение отправлено в Telegram!',
+  alertNoTg:'Сначала сохраните токен и Chat ID во вкладке Telegram!',
+  tgAlertMotion:'Обнаружено движение',tgAlertFace:'Лицо распознано',
+  tgAlertTest:'Тест оповещения',tgAlertManual:'Ручной тест',
+  tgAlertPerson:'Обнаружен человек',
+  sbAiDetect:'🤖 AI Детекция',
+  aiStatusStopped:'Остановлена',
+  aiStatusScanning:'Сканирование...',
+  aiStatusDetected:'Обнаружен человек!',
+  aiStatusClear:'Зона чиста',
+  aiNoCamera:'Камера не настроена',
+  aiLastScan:'Последнее сканирование: ',
+  lbAiInterval:'Интервал AI-сканирования',
+  lbAiCooldown:'Кулдаун оповещений',
+  tgCmdStatus:'📷 *Статус SmartCam*',
+  tgCmdArmed:'✅ Система взята под охрану (ARM)',
+  tgCmdDisarmed:'🔴 Система снята с охраны (DISARM)',
+  tgCmdUnknown:'Неизвестная команда. Доступны: /status /arm /disarm',
+  // Schedule
+  schedCard:'Правило',schedEnabled:'Активно',schedFrom:'Начало',schedTo:'Конец',
+  schedDays:'Дни недели',schedAction:'Действие',
+  schedArm:'ARM (включить охрану)',schedDisarm:'DISARM (выключить охрану)',
+  addSched:'＋ Добавить правило',schedDelBtn:'✕',
+  schedStatusActive:'● активно сейчас',schedStatusInactive:'○ не активно',
+  days:['Пн','Вт','Ср','Чт','Пт','Сб','Вс'],
+  // Stream
+  streamConnecting:'Подключение...',streamLive:'LIVE',streamError:'Ошибка потока',
+  streamMjpeg:'MJPEG',streamRefresh:'Обновление',
+  streamErrMsg:'Не удалось подключиться к камере',
+  streamErrHint:'Убедитесь что Stream URL настроен в параметрах камеры\nи вы находитесь в одной WiFi-сети с камерой.',
+},
+uk:{
+  sbQuick:'⚡ Швидкі питання',sbErr:'🔴 Діагностика',sbSys:'📊 Статус системи',
+  sbCams:'📡 Камери',noCams:'Камери не налаштовані',
+  tgBotActive:'Бот активний — чекає команд',tgBotInactive:'Бот не активний',
+  wTitle:'SMARTCAM ASSISTANT',
+  wDesc:'Вбудований AI-асистент системи відеоспостереження SmartCam. Поставте питання або оберіть тему зі списку зліва.',
+  ph:'Напишіть запитання щодо SmartCam...',hint:'Enter — надіслати · Shift+Enter — новий рядок',
+  offTopic:'Я допомагаю лише з питаннями щодо SmartCam. Чим можу допомогти в рамках додатку?',
+  netErr:"⚠️ Помилка з'єднання. Перевірте мережу та спробуйте ще раз.",
+  q:['Додати камеру','Telegram сповіщення','Зони детекції','Хмарне сховище','Розклад роботи','Розпізнавання облич','Історія подій','Налаштування GPU','Резервна копія','Встановлення'],
+  e:['Камера не підключається','Немає сповіщень','Камера зависає','Помилка запису S3','Зони не спрацьовують','Помилка облич','Помилка AI/YOLOv8'],
+  c:['📷 Додати камеру','🔴 Камера не працює','📱 Налаштувати Telegram','⚡ Налаштування GPU','💾 Резервна копія','🚀 Встановлення'],
+  plDet:'Детекція',plFace:'Обличчя',plAlert:'Сповіщення',plRec:'Запис',
+  sbTestAlert:'Тест сповіщення',
+  sbAiDetTitle:'🤖 AI Детекція',
+  statusOnline:'онлайн',statusOffline:'офлайн',statusChecking:'перевірка',
+  lbAiDet:'🤖 AI-детекція у браузері',lbAiDetSub:'Claude Vision аналізує знімки з камери',
+  lbDetInterval:'Інтервал',lbDetCooldown:'Пауза',lbDetCam:'Камера',
+  aiDetNotActive:'Не активний',
+  aiDetRunning:'Активний — чекає перевірки',
+  aiDetChecking:'Аналізую...',
+  aiDetPersonFound:'🚨 Людина в кадрі! Сповіщення надіслано.',
+  aiDetClean:'Людину не виявлено',
+  aiDetError:'Помилка аналізу',
+  aiDetNoSnapshot:'Немає Snapshot URL. Налаштуйте камеру.',
+  aiDetLastCheck:'Остання перевірка: ',
+  aiDetBtnStart:'▶ Запустити',aiDetBtnStop:'■ Зупинити',aiDetBtnCheck:'▶ Перевірити',
+  aiDetTgMsg:'🚨 *Людина в кадрі!*',
+  aiDetCooldown:'🕛 Очікування наступної перевірки',
+
+  msTitle:'⚙ НАЛАШТУВАННЯ',
+  tabGen:'🔧 ЗАГАЛЬНІ',tabTg:'📱 TELEGRAM',tabCam:'📷 КАМЕРИ',tabDet:'🎯 ДЕТЕКЦІЯ',tabSched:'🕐 РОЗКЛАД',
+  lbLang:'Мова інтерфейсу',lbModel:'Модель AI',lbTokens:'Довжина відповіді',
+  lbTs:'Часові мітки',lbTsSub:'Час у кожному повідомленні',
+  lbHist:'Зберігати історію',lbHistSub:'Відновлювати при перезавантаженні',
+  lbTgToken:'Bot Token',lbTgTokenHint:'Отримати у @BotFather в Telegram',
+  lbTgChat:'Chat ID',lbTgChatHint:'Дізнатися у @userinfobot',
+  lbTgNotif:'Сповіщення увімкнені',lbTgNotifSub:'Надсилати при спрацюванні',
+  lbTgTest:"Тест з'єднання",
+  tgTestOk:"✓ Тест успішний! Повідомлення надіслано.",tgTestNoData:'✗ Введіть токен та Chat ID.',
+  lbDet:"AI-детекція об'єктів",lbDetSub:'YOLOv8 — виявлення людей',
+  lbFace:'Розпізнавання облич',lbFaceSub:'Ідентифікація за базою',
+  lbAlertT:'Сповіщення',lbAlertSub:'Сповіщення при спрацюванні',
+  lbRec:'Автозапис',lbRecSub:'15 сек при спрацюванні',
+  lbSens:'Чутливість',lbYolo:'Модель YOLOv8',
+  lbSchedEn:'Розклад увімкнено',lbSchedEnSub:'Авто-ARM/DISARM за часом',
+  msCancel:'Скасувати',msSave:'Зберегти',
+  camCard:'Камера',camName:'Назва',camRtsp:'RTSP URL',
+  camLogin:'Логін',camPass:'Пароль',camSnapshot:'Snapshot URL',camStream:'Stream URL (MJPEG)',
+  addCam:'＋ Додати камеру',
+  btnTestSnap:'📸 Тест знімку',btnTestAlert:'🔔 Тест сповіщення',btnView:'📺 Перегляд',
+  snapOk:'✓ Snapshot URL працює! Фото надсилатиметься в Telegram.',
+  snapCors:'⚠️ Камера доступна, але через CORS фото йде як текст.',
+  snapFail:'✗ Недоступний. Перевірте URL та WiFi.',
+  snapNoUrl:'✗ Введіть Snapshot URL.',
+  snapMixed:'⚠️ Сайт HTTPS, камера HTTP — браузер блокує. ✅ Знімок працює лише в домашній WiFi.',
+  alertSent:'✓ Сповіщення надіслано в Telegram!',
+  alertNoTg:'Спочатку збережіть токен та Chat ID у вкладці Telegram!',
+  tgAlertMotion:'Виявлено рух',tgAlertFace:'Обличчя розпізнано',
+  tgAlertTest:'Тест сповіщення',tgAlertManual:'Ручний тест',
+  tgAlertPerson:'Виявлено людину',
+  sbAiDetect:'🤖 AI Детекція',
+  aiStatusStopped:'Зупинена',
+  aiStatusScanning:'Сканування...',
+  aiStatusDetected:'Виявлено людину!',
+  aiStatusClear:'Зона чиста',
+  aiNoCamera:'Камера не налаштована',
+  aiLastScan:'Останнє сканування: ',
+  lbAiInterval:'Інтервал AI-сканування',
+  lbAiCooldown:'Кулдаун сповіщень',
+  tgCmdStatus:'📷 *Статус SmartCam*',
+  tgCmdArmed:'✅ Систему взято під охорону (ARM)',
+  tgCmdDisarmed:'🔴 Систему знято з охорони (DISARM)',
+  tgCmdUnknown:"Невідома команда. Доступні: /status /arm /disarm",
+  schedCard:'Правило',schedEnabled:'Активно',schedFrom:'Початок',schedTo:'Кінець',
+  schedDays:'Дні тижня',schedAction:'Дія',
+  schedArm:'ARM (увімкнути охорону)',schedDisarm:'DISARM (вимкнути охорону)',
+  addSched:'＋ Додати правило',schedDelBtn:'✕',
+  schedStatusActive:'● активно зараз',schedStatusInactive:'○ не активно',
+  days:['Пн','Вт','Ср','Чт','Пт','Сб','Нд'],
+  streamConnecting:"Підключення...",streamLive:'LIVE',streamError:'Помилка потоку',
+  streamMjpeg:'MJPEG',streamRefresh:'Оновлення',
+  streamErrMsg:'Не вдалося підключитися до камери',
+  streamErrHint:'Переконайтесь що Stream URL налаштовано і Ви знаходитесь у WiFi-мережі з камерою.',
+}};
+
+const QUICK={
+ru:{add_camera:'Как добавить новую камеру?',setup_telegram:'Как настроить уведомления в Telegram?',detection_zone:'Как настроить зоны детекции?',cloud_storage:'Как подключить облачное хранилище MinIO или S3?',schedule:'Как настроить расписание работы системы?',face_recognition:'Как настроить распознавание лиц?',event_history:'Как посмотреть историю событий и статистику?',gpu_settings:'Как настроить GPU и CUDA для ускорения AI?',backup_settings:'Как сделать резервную копию настроек SmartCam?',install_guide:'Как установить SmartCam?',err_camera:'Камера не подключается, что делать?',err_telegram:'Уведомления в Telegram не приходят',err_stream:'Камера зависает и теряет видеопоток',err_storage:'Ошибка при записи видео в S3 или MinIO',err_zones:'Зоны детекции не срабатывают',err_faces:'Ошибка распознавания лиц',err_yolo:'Ошибка AI или YOLOv8 не работает'},
+uk:{add_camera:'Як додати нову камеру?',setup_telegram:'Як налаштувати сповіщення в Telegram?',detection_zone:'Як налаштувати зони детекції?',cloud_storage:'Як підключити хмарне сховище MinIO або S3?',schedule:'Як налаштувати розклад роботи системи?',face_recognition:'Як налаштувати розпізнавання облич?',event_history:'Як переглянути історію подій та статистику?',gpu_settings:'Як налаштувати GPU та CUDA для прискорення AI?',backup_settings:'Як зробити резервну копію налаштувань SmartCam?',install_guide:'Як встановити SmartCam?',err_camera:'Камера не підключається, що робити?',err_telegram:'Сповіщення в Telegram не надходять',err_stream:'Камера зависає та втрачає відеопотік',err_storage:'Помилка запису відео в S3 або MinIO',err_zones:'Зони детекції не спрацьовують',err_faces:'Помилка розпізнавання облич',err_yolo:'Помилка AI або YOLOv8 не працює'}
+};
+
+const SYS={
+ru:`Ты — встроенный AI-ассистент SmartCam v2.0. Система видеонаблюдения Windows + YOLOv8.
+Помогаешь ТОЛЬКО с темами SmartCam: камеры, детекция, Telegram, облако, расписание, лица, GPU, установка, бэкап.
+Всё остальное — вежливо отклоняй: "Я помогаю только с вопросами по SmartCam."
+Коротко, чётко. Пути: C:\\SmartCam\\... Навигация: Настройки → ... → ...
+ДИАГНОСТИКА КАМЕРА: 1.RTSP rtsp://ip:554/stream 2.Одна сеть 3.Логин/пароль 4.Брандмауэр 5.Настройки→Камеры→Найти 6.C:\\SmartCam\\logs\\camera.log
+ДИАГНОСТИКА TELEGRAM: 1.Токен 2.Chat ID 3.Тест 4.Бот не заблокирован 5.Не "Тихий" 6.C:\\SmartCam\\logs\\telegram.log
+ДИАГНОСТИКА S3/MinIO: 1.Endpoint 2.Access/Secret Key 3.Бакет surveillance 4.Права 5.Место 6.C:\\SmartCam\\logs\\storage.log
+ДИАГНОСТИКА КАМЕРА ЗАВИСАЕТ: 1.Пинг 2.Разрешение 3.Настройки→Камера→Авторестарт 4.Таймаут 10сек 5.Прошивка 6.C:\\SmartCam\\logs\\stream.log
+ДИАГНОСТИКА ЗОНЫ: 1.Зелёная рамка 2.Чувств.0.5-0.7 3.Объект в зоне 4.Класс 0 5.Камера→Зоны→Сбросить
+ДИАГНОСТИКА ЛИЦА: 1.База: Настройки→Лица 2.Фото 200×200 3.Лицо 80×80 4.Порог 5.C:\\SmartCam\\logs\\face.log
+ДИАГНОСТИКА AI/YOLO: 1.C:\\SmartCam\\models\\yolov8n.pt 2.Настройки→AI→Переустановить 3.n→s→m→l→x 4.Настройки→AI→CUDA 5.C:\\SmartCam\\logs\\ai.log
+GPU: NVIDIA+CUDA 11.8+. Настройки→AI→Устройство→CUDA. n/s=CPU, m=слабый GPU, l/x=мощный.
+Установка: SmartCam_Setup.exe от админа → C:\\SmartCam → модель авто.
+Бэкап: Настройки→Система→Экспорт → C:\\SmartCam\\backup\\config.json`,
+uk:`Ти — вбудований AI-асистент SmartCam v2.0. Система відеоспостереження Windows + YOLOv8.
+Допомагаєш ЛИШЕ з темами SmartCam. Все інше — відхиляй. Звертайся "Ви".
+Коротко, чітко. Шляхи: C:\\SmartCam\\... Навігація: Налаштування → ... → ...
+При питанні не по темі: "Я допомагаю лише з питаннями щодо SmartCam."
+Діагностика аналогічна російській версії але українською мовою.`
+};
+
+// ================================================================
+// CONFIG
+// ================================================================
+const CFG={
+  model:'claude-sonnet-4-20250514',maxTokens:1000,
+  timestamps:true,saveHistory:false,
+  tgToken:'',tgChatId:'',tgNotif:true,
+  cameras:[],
+  detection:true,faceRecog:false,alerts:true,autoRec:true,
+  sensitivity:'0.5',yoloModel:'yolov8s',
+  schedEnabled:false,schedules:[],
+  aiDetEnabled:false,detectInterval:30,detectCooldown:120,detectCamIdx:0,
+  aiDetectInterval:10,
+  aiAlertCooldown:60
+  // schedule item: {enabled,fromTime,toTime,days:[0-6],action:'arm'|'disarm'}
+};
+
+let lang='ru', chatHistory=[], isLoading=false;
+const MAX_TURNS=20;
+let camCount=0, schedCount=0;
+
+// ================================================================
+// HELPERS
+// ================================================================
+function $(id){return document.getElementById(id);}
+function setText(id,v){const e=$(id);if(e)e.textContent=v;}
+function isOn(id){return $(id)&&$(id).classList.contains('on');}
+function setOn(id,val){const e=$(id);if(e)e.classList.toggle('on',!!val);}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+// ================================================================
+// LANGUAGE
+// ================================================================
+function setLang(l){
+  lang=l; CFG.lang=l;
+  document.documentElement.lang=l;
+  $('btn-ru').classList.toggle('active',l==='ru');
+  $('btn-uk').classList.toggle('active',l==='uk');
+  const t=T[l];
+  setText('sb-quick',t.sbQuick);setText('sb-err',t.sbErr);setText('sb-sys',t.sbSys);
+  setText('sb-cams',t.sbCams);setText('hint',t.hint);
+  $('input').placeholder=t.ph;
+  setText('w-title',t.wTitle);setText('w-desc',t.wDesc);
+  t.q.forEach((v,i)=>setText('q'+i,v));
+  t.e.forEach((v,i)=>setText('e'+i,v));
+  t.c.forEach((v,i)=>setText('c'+i,v));
+  setText('pl-det',t.plDet);setText('pl-face',t.plFace);setText('pl-alert',t.plAlert);setText('pl-rec',t.plRec);
+  setText('sb-test-alert',t.sbTestAlert);
+  setText('sb-ai-detect',t.sbAiDetect||'🤖 AI Детекция');
+  if($('lb-ai-interval')) setText('lb-ai-interval',t.lbAiInterval);
+  if($('lb-ai-cooldown')) setText('lb-ai-cooldown',t.lbAiCooldown);
+  setText('no-cams-msg',t.noCams);
+  setText('tg-bot-label',TG_POLLING?t.tgBotActive:t.tgBotInactive);
+  setText('sb-ai-det-title','🤖 '+(t.lbAiDet||'AI DETECTION').replace(/.*AI-?/i,'AI '));
+  if(!aiDetRunning)setText('sb-ai-status',t.aiDetNotActive||'Inactive');
+  translateModal(l);
+  updateCamStatusUI();
+}
+
+function translateModal(l){
+  const t=T[l];
+  setText('ms-title',t.msTitle);
+  setText('tab-general',t.tabGen);setText('tab-telegram',t.tabTg);
+  setText('tab-cameras',t.tabCam);setText('tab-detection',t.tabDet);setText('tab-schedule',t.tabSched);
+  setText('lb-lang',t.lbLang);setText('lb-model',t.lbModel);setText('lb-tokens',t.lbTokens);
+  setText('lb-ts',t.lbTs);setText('lb-ts-sub',t.lbTsSub);
+  setText('lb-hist',t.lbHist);setText('lb-hist-sub',t.lbHistSub);
+  setText('lb-tg-token',t.lbTgToken);setText('lb-tg-token-hint',t.lbTgTokenHint);
+  setText('lb-tg-chat',t.lbTgChat);setText('lb-tg-chat-hint',t.lbTgChatHint);
+  setText('lb-tg-notif',t.lbTgNotif);setText('lb-tg-notif-sub',t.lbTgNotifSub);
+  setText('lb-tg-test',t.lbTgTest);
+  setText('lb-det',t.lbDet);setText('lb-det-sub',t.lbDetSub);
+  setText('lb-face',t.lbFace);setText('lb-face-sub',t.lbFaceSub);
+  setText('lb-alert',t.lbAlertT);setText('lb-alert-sub',t.lbAlertSub);
+  setText('lb-rec',t.lbRec);setText('lb-rec-sub',t.lbRecSub);
+  setText('lb-sens',t.lbSens);setText('lb-yolo',t.lbYolo);
+  setText('lb-sched-en',t.lbSchedEn);setText('lb-sched-en-sub',t.lbSchedEnSub);
+  setText('ms-cancel',t.msCancel);setText('ms-save',t.msSave);
+  setText('add-cam-btn',t.addCam);setText('add-sched-btn',t.addSched);
+}
+
+// ================================================================
+// SIDEBAR
+// ================================================================
+function toggleSidebar(){$('sidebar').classList.toggle('open');$('overlay').classList.toggle('open');}
+function closeSidebar(){$('sidebar').classList.remove('open');$('overlay').classList.remove('open');}
+function sq(key){closeSidebar();const p=QUICK[lang][key];if(p)sendMsg(p);}
+
+// ================================================================
+// INPUT
+// ================================================================
+function onKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg();}}
+function resizeTa(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,120)+'px';}
+
+// ================================================================
+// CLEAR CHAT
+// ================================================================
+const CHIP_KEYS=['add_camera','err_camera','setup_telegram','gpu_settings','backup_settings','install_guide'];
+function clearChat(){
+  chatHistory=[];
+  if(CFG.saveHistory)localStorage.removeItem('sc_hist');
+  const msgs=$('messages'),t=T[lang];
+  const chips=CHIP_KEYS.map((k,i)=>'<span class="chip" onclick="sq(\''+k+'\')" id="c'+i+'">'+t.c[i]+'</span>').join('');
+  msgs.innerHTML='<div class="welcome" id="welcome"><div class="welcome-icon">🎥</div><h2 id="w-title">'+t.wTitle+'</h2><p id="w-desc">'+t.wDesc+'</p><div class="chips">'+chips+'</div></div>';
+}
+
+// ================================================================
+// SEND MESSAGE
+// ================================================================
+async function sendMsg(preset){
+  if(isLoading)return;
+  const inp=$('input');
+  const msg=(preset!==undefined?preset:inp.value).trim();
+  if(!msg){const w=$('input-wrap');w.classList.add('shake');setTimeout(()=>w.classList.remove('shake'),350);return;}
+  const wb=$('welcome');if(wb)wb.remove();
+  inp.value='';inp.style.height='auto';
+  appendUserMsg(msg);
+  chatHistory.push({role:'user',content:msg});
+  if(chatHistory.length>MAX_TURNS*2)chatHistory=chatHistory.slice(-MAX_TURNS*2);
+  if(CFG.saveHistory)localStorage.setItem('sc_hist',JSON.stringify(chatHistory));
+  isLoading=true;$('send-btn').disabled=true;
+  const tid=appendTyping();
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:CFG.model,max_tokens:CFG.maxTokens,system:SYS[lang],messages:chatHistory})});
+    if(!res.ok)throw new Error('HTTP '+res.status);
+    const data=await res.json();
+    const reply=(data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('').trim()||T[lang].offTopic;
+    removeTyping(tid);appendBotMsg(reply);
+    chatHistory.push({role:'assistant',content:reply});
+    if(CFG.saveHistory)localStorage.setItem('sc_hist',JSON.stringify(chatHistory));
+  }catch(err){console.error(err);removeTyping(tid);appendBotMsg(T[lang].netErr,true);}
+  isLoading=false;$('send-btn').disabled=false;inp.focus();
+}
+
+// ================================================================
+// MARKDOWN (XSS-safe)
+// ================================================================
+function inline(text){
+  text=esc(text);
+  text=text.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>');
+  text=text.replace(/(?<!\*)\*([^*\n]+)\*(?!\*)/g,'<em>$1</em>');
+  text=text.replace(/\x60([^\x60\n]+)\x60/g,'<code>$1</code>');
+  text=text.replace(/\b(C:\\[^\s&"<>]+)/g,'<span class="path">$1</span>');
+  text=text.replace(/((?:[^→\n]{1,35}→){1,6}[^→\n]{1,35})/g,'<span class="nav">$1</span>');
+  return text;
+}
+function mdRender(raw){
+  const lines=raw.split('\n');
+  let html='',inOl=false,inUl=false;
+  const cOl=()=>{if(inOl){html+='</ol>';inOl=false;}};
+  const cUl=()=>{if(inUl){html+='</ul>';inUl=false;}};
+  for(const line of lines){
+    const olm=line.match(/^(\d+)[.)]\s+(.+)/);
+    if(olm){cUl();if(!inOl){html+='<ol>';inOl=true;}html+='<li>'+inline(olm[2])+'</li>';continue;}
+    const ulm=line.match(/^[-*]\s+(.+)/);
+    if(ulm){cOl();if(!inUl){html+='<ul>';inUl=true;}html+='<li>'+inline(ulm[1])+'</li>';continue;}
+    if(!line.trim()){cOl();cUl();if(!html.endsWith('<br>'))html+='<br>';continue;}
+    cOl();cUl();html+='<p>'+inline(line)+'</p>';
+  }
+  cOl();cUl();
+  return html.replace(/(<br>\s*){2,}/g,'<br>');
+}
+
+// ================================================================
+// DOM HELPERS
+// ================================================================
+function scrollDown(){const m=$('messages');m.scrollTop=m.scrollHeight;}
+function timeStr(){return new Date().toLocaleTimeString(lang==='uk'?'uk-UA':'ru-RU',{hour:'2-digit',minute:'2-digit'});}
+
+function appendUserMsg(text){
+  const msgs=$('messages');
+  const w=document.createElement('div');w.className='msg user';
+  const av=document.createElement('div');av.className='msg-av';av.textContent='👤';
+  const b=document.createElement('div');b.className='msg-bub';b.textContent=text;
+  w.append(av,b);
+  if(CFG.timestamps){const ts=document.createElement('div');ts.className='msg-ts';ts.textContent=timeStr();w.append(ts);}
+  msgs.appendChild(w);scrollDown();
+}
+function appendBotMsg(text,isErr=false){
+  const msgs=$('messages');
+  const w=document.createElement('div');w.className='msg bot';
+  const av=document.createElement('div');av.className='msg-av';av.textContent='🤖';
+  const b=document.createElement('div');b.className='msg-bub'+(isErr?' err':'');
+  if(isErr){b.textContent=text;}else{b.innerHTML=mdRender(text);}
+  w.append(av,b);
+  if(CFG.timestamps){const ts=document.createElement('div');ts.className='msg-ts';ts.textContent=timeStr();w.append(ts);}
+  msgs.appendChild(w);scrollDown();
+}
+function appendTyping(){
+  const msgs=$('messages'),id='typ-'+Date.now();
+  const w=document.createElement('div');w.className='msg bot';w.id=id;
+  const av=document.createElement('div');av.className='msg-av';av.textContent='🤖';
+  const b=document.createElement('div');b.className='msg-bub';
+  b.innerHTML='<div class="typing"><span></span><span></span><span></span></div>';
+  w.append(av,b);msgs.appendChild(w);scrollDown();return id;
+}
+function removeTyping(id){const el=$(id);if(el)el.remove();}
+
+// ================================================================
+// SETTINGS
+// ================================================================
+function openSettings(){
+  $('s-lang').value=lang;$('s-model').value=CFG.model;$('s-tokens').value=String(CFG.maxTokens);
+  setOn('t-ts',CFG.timestamps);setOn('t-hist',CFG.saveHistory);
+  $('s-tg-token').value=CFG.tgToken;$('s-tg-chat').value=CFG.tgChatId;
+  setOn('t-tg-notif',CFG.tgNotif);
+  setOn('t-det',CFG.detection);setOn('t-face',CFG.faceRecog);setOn('t-alert',CFG.alerts);setOn('t-rec',CFG.autoRec);
+  $('s-sens').value=CFG.sensitivity;$('s-yolo').value=CFG.yoloModel;
+  setOn('t-sched-en',CFG.schedEnabled);
+  setOn('t-ai-det',CFG.aiDetEnabled||false);
+  if($('s-detect-interval'))$('s-detect-interval').value=String(CFG.detectInterval||30);
+  if($('s-detect-cooldown'))$('s-detect-cooldown').value=String(CFG.detectCooldown||120);
+  updateAiDetUI();refreshDetCamSelect();
+
+  if($('s-ai-interval'))$('s-ai-interval').value=String(CFG.aiDetectInterval);
+  if($('s-ai-cooldown'))$('s-ai-cooldown').value=String(CFG.aiAlertCooldown);
+  const tr=$('tg-test-result');tr.className='test-result';tr.textContent='';
+  renderCamCards();renderSchedCards();
+  translateModal(lang);switchTab('general');
+  $('settings-modal').classList.add('open');
+}
+function closeSettings(){$('settings-modal').classList.remove('open');}
+function onOverlayClick(e){if(e.target===$('settings-modal'))closeSettings();}
+
+$('settings-tabs').addEventListener('click',e=>{
+  const btn=e.target.closest('.tab-btn');if(btn)switchTab(btn.dataset.tab);
+});
+function switchTab(name){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+name));
+}
+
+function saveSettings(){
+  const newLang=$('s-lang').value;
+  CFG.model=$('s-model').value;CFG.maxTokens=parseInt($('s-tokens').value);
+  CFG.timestamps=isOn('t-ts');CFG.saveHistory=isOn('t-hist');
+  CFG.tgToken=$('s-tg-token').value.trim();CFG.tgChatId=$('s-tg-chat').value.trim();
+  CFG.tgNotif=isOn('t-tg-notif');
+  CFG.detection=isOn('t-det');CFG.faceRecog=isOn('t-face');CFG.alerts=isOn('t-alert');CFG.autoRec=isOn('t-rec');
+  CFG.sensitivity=$('s-sens').value;CFG.yoloModel=$('s-yolo').value;
+  CFG.schedEnabled=isOn('t-sched-en');
+  CFG.aiDetEnabled=isOn('t-ai-det');
+  if($('s-detect-interval'))CFG.detectInterval=parseInt($('s-detect-interval').value)||30;
+  if($('s-detect-cooldown'))CFG.detectCooldown=parseInt($('s-detect-cooldown').value)||120;
+  if($('s-detect-cam'))CFG.detectCamIdx=parseInt($('s-detect-cam').value)||0;
+
+  CFG.aiDetectInterval=parseInt($('s-ai-interval').value)||10;
+  CFG.aiAlertCooldown=parseInt($('s-ai-cooldown').value)||60;
+  CFG.cameras=readCamCards();CFG.schedules=readSchedCards();
+  if(newLang!==lang)setLang(newLang);
+  syncPills();
+  stopTgPolling();if(CFG.tgToken&&CFG.tgChatId)startTgPolling();
+  startCamPolling();updateCamStatusUI();
+  startScheduleEngine();
+  if(CFG.saveHistory)localStorage.setItem('sc_hist',JSON.stringify(chatHistory));
+  else localStorage.removeItem('sc_hist');
+  closeSettings();
+}
+
+function pillToggle(pillBtn,modalId){
+  pillBtn.classList.toggle('on');
+  setOn(modalId,pillBtn.classList.contains('on'));
+  if(modalId==='t-det')CFG.detection=pillBtn.classList.contains('on');
+  if(modalId==='t-face')CFG.faceRecog=pillBtn.classList.contains('on');
+  if(modalId==='t-alert')CFG.alerts=pillBtn.classList.contains('on');
+  if(modalId==='t-rec')CFG.autoRec=pillBtn.classList.contains('on');
+}
+function syncPills(){
+  setOn('pill-det',isOn('t-det'));setOn('pill-face',isOn('t-face'));
+  setOn('pill-alert',isOn('t-alert'));setOn('pill-rec',isOn('t-rec'));
+  CFG.detection=isOn('t-det');CFG.faceRecog=isOn('t-face');
+  CFG.alerts=isOn('t-alert');CFG.autoRec=isOn('t-rec');
+}
+
+// ================================================================
+// TELEGRAM
+// ================================================================
+async function testTelegram(){
+  const token=$('s-tg-token').value.trim(),chatId=$('s-tg-chat').value.trim();
+  const res=$('tg-test-result'),t=T[lang];
+  if(!token||!chatId){res.textContent=t.tgTestNoData;res.className='test-result fail';return;}
+  const btn=document.querySelector('[onclick="testTelegram()"]');
+  if(btn){btn.disabled=true;btn.style.opacity='.5';}
+  res.className='test-result';res.textContent='';
+  try{
+    const r=await fetch('https://api.telegram.org/bot'+token+'/sendMessage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:chatId,text:'✅ SmartCam AI Assistant — тест соединения успешен!'})});
+    const d=await r.json();
+    if(d.ok){res.textContent=t.tgTestOk;res.className='test-result ok';}
+    else{res.textContent='✗ Telegram: '+d.description;res.className='test-result fail';}
+  }catch(e){res.textContent='✗ '+e.message;res.className='test-result fail';}
+  if(btn){btn.disabled=false;btn.style.opacity='1';}
+}
+
+async function sendTgText(cam,eventType,extra){
+  if(!CFG.tgToken||!CFG.tgChatId||!CFG.alerts)return;
+  const t=T[lang];
+  const now=new Date().toLocaleString(lang==='uk'?'uk-UA':'ru-RU');
+  const eventName={motion:t.tgAlertMotion,face:t.tgAlertFace,test:t.tgAlertTest}[eventType]||eventType;
+  const camIp=(cam.rtsp||'').replace(/.*@([0-9.]+).*/,'$1')||'local';
+  const text=[
+    '\u{1F6A8} *SmartCam \u2014 '+eventName+'*','',
+    '\u{1F4F7} '+(cam.name||'Camera'),
+    '\u{1F310} '+camIp,
+    '\u{1F550} '+now,
+    extra||'','','_SmartCam AI Assistant_'
+  ].filter(Boolean).join('\n');
+  try{
+    const r=await fetch('https://api.telegram.org/bot'+CFG.tgToken+'/sendMessage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:CFG.tgChatId,text,parse_mode:'Markdown'})});
+    const d=await r.json().catch(()=>({}));
+    if(!d.ok)console.warn('TG sendMessage:',d.description);
+  }catch(e){console.error('TG text alert:',e.message);}
+}
+
+async function sendTgPhoto(cam,caption){
+  if(!CFG.tgToken||!CFG.tgChatId||!CFG.alerts)return false;
+  if(!cam.snapshot)return false;
+  let snapUrl=cam.snapshot,authHeader=null;
+  try{
+    const u=new URL(snapUrl);
+    if(u.username||u.password){authHeader='Basic '+btoa(u.username+':'+u.password);u.username='';u.password='';snapUrl=u.toString();}
+  }catch(e){return false;}
+  try{
+    const fetchOpts={mode:'cors'};
+    if(authHeader)fetchOpts.headers={Authorization:authHeader};
+    const resp=await fetch(snapUrl,fetchOpts);
+    if(!resp.ok)return false;
+    const blob=await resp.blob();
+    if(!blob.type.startsWith('image/'))return false;
+    const fd=new FormData();
+    fd.append('chat_id',CFG.tgChatId);fd.append('photo',blob,'snap.jpg');
+    fd.append('caption',caption);fd.append('parse_mode','Markdown');
+    const r=await fetch('https://api.telegram.org/bot'+CFG.tgToken+'/sendPhoto',{method:'POST',body:fd});
+    const d=await r.json();return d.ok;
+  }catch(e){console.warn('TG photo:',e.message);return false;}
+}
+
+async function triggerAlert(cam,eventType,extra){
+  if(!CFG.alerts)return;
+  const now=new Date().toLocaleString(lang==='uk'?'uk-UA':'ru-RU');
+  const caption='\u{1F6A8} *'+(cam.name||'Camera')+'* \u2014 '+eventType+'\n'+now;
+  const sent=await sendTgPhoto(cam,caption);
+  if(!sent)await sendTgText(cam,eventType,extra);
+}
+
+async function quickSendAlert(){
+  if(!CFG.tgToken||!CFG.tgChatId){alert(T[lang].alertNoTg);return;}
+  const cam=CFG.cameras[0]||{name:'Camera 1',rtsp:'',snapshot:''};
+  await triggerAlert(cam,'test',T[lang].tgAlertManual);
+}
+
+// ================================================================
+// TG BOT POLLING
+// ================================================================
+let TG_POLLING=false,tgPollTimer=null,tgLastUpdateId=0,tgPollFailCount=0;
+
+function startTgPolling(){
+  if(!CFG.tgToken||!CFG.tgChatId){updateTgBotDot(false);return;}
+  if(TG_POLLING)return;
+  TG_POLLING=true;tgPollFailCount=0;updateTgBotDot(true);tgPollLoop();
+}
+function stopTgPolling(){
+  TG_POLLING=false;if(tgPollTimer)clearTimeout(tgPollTimer);updateTgBotDot(false);
+}
+function updateTgBotDot(active){
+  const dot=$('tg-bot-dot'),lbl=$('tg-bot-label'),t=T[lang];
+  if(dot)dot.classList.toggle('active',active);
+  if(lbl)lbl.textContent=active?(t.tgBotActive||'Бот активен'):(t.tgBotInactive||'Бот не активен');
+}
+
+async function tgPollLoop(){
+  if(!TG_POLLING||!CFG.tgToken||!CFG.tgChatId)return;
+  try{
+    const url='https://api.telegram.org/bot'+CFG.tgToken+'/getUpdates?offset='+(tgLastUpdateId+1)+'&timeout=0';
+    const r=await fetch(url);
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const data=await r.json();
+    tgPollFailCount=0;
+    if(data.ok&&data.result&&data.result.length){
+      for(const upd of data.result){tgLastUpdateId=upd.update_id;if(upd.message)await processTgCommand(upd.message);}
+    }
+    if(TG_POLLING)tgPollTimer=setTimeout(tgPollLoop,3000);
+  }catch(e){
+    tgPollFailCount++;
+    const delay=Math.min(3000*Math.pow(2,tgPollFailCount-1),30000);
+    if(tgPollFailCount<=3)console.warn('TG poll (retry in '+Math.round(delay/1000)+'s):',e.message);
+    if(TG_POLLING)tgPollTimer=setTimeout(tgPollLoop,delay);
+  }
+}
+
+async function processTgCommand(msg){
+  if(!msg||!msg.text)return;
+  const text=msg.text.trim().toLowerCase().split('@')[0];
+  const chatId=msg.chat.id;
+  const t=T[lang];
+  const now=new Date().toLocaleString(lang==='uk'?'uk-UA':'ru-RU');
+  const keyboard={keyboard:[[{text:'/status'},{text:'/arm'},{text:'/disarm'}]],resize_keyboard:true};
+
+  if(text==='/status'){
+    const cams=CFG.cameras.map((cam,i)=>{
+      const st=CAM_STATUS[i]||'unknown';
+      const dot={online:'\u2705',offline:'\u274c',checking:'\u{1F7E1}',unknown:'\u2753'}[st]||'\u2753';
+      return dot+' '+(cam.name||'Camera '+(i+1))+' \u2014 '+(t['status'+st[0].toUpperCase()+st.slice(1)]||st);
+    }).join('\n')||t.noCams;
+    const reply=(t.tgCmdStatus||'*Status*')+'\n\u{1F550} '+now+'\n\n'+
+      (CFG.detection?'\u2705':'\u274c')+' '+t.plDet+'\n'+
+      (CFG.faceRecog?'\u2705':'\u274c')+' '+t.plFace+'\n'+
+      (CFG.alerts?'\u2705':'\u274c')+' '+t.plAlert+'\n'+
+      (CFG.autoRec?'\u2705':'\u274c')+' '+t.plRec+'\n\n'+
+      '\u{1F4F7} '+t.sbCams+':\n'+cams;
+    await tgReply(chatId,reply,keyboard);
+  }else if(text==='/arm'){
+    CFG.detection=true;CFG.alerts=true;CFG.autoRec=true;
+    setOn('t-det',true);setOn('t-alert',true);setOn('t-rec',true);syncPills();
+    await tgReply(chatId,t.tgCmdArmed,keyboard);
+  }else if(text==='/disarm'){
+    CFG.detection=false;CFG.alerts=false;CFG.autoRec=false;
+    setOn('t-det',false);setOn('t-alert',false);setOn('t-rec',false);syncPills();
+    await tgReply(chatId,t.tgCmdDisarmed,keyboard);
+  }else if(text.startsWith('/')){
+    await tgReply(chatId,t.tgCmdUnknown,keyboard);
+  }
+}
+
+async function tgReply(chatId,text,replyMarkup){
+  if(!CFG.tgToken)return;
+  try{
+    const body={chat_id:chatId,text,parse_mode:'Markdown'};
+    if(replyMarkup)body.reply_markup=replyMarkup;
+    await fetch('https://api.telegram.org/bot'+CFG.tgToken+'/sendMessage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  }catch(e){console.error('tgReply:',e.message);}
+}
+
+// ================================================================
+// CAMERA PING
+// ================================================================
+const CAM_STATUS={};let camPingTimer=null;
+
+function pingCamera(cam,idx){
+  if(!cam.snapshot&&!cam.rtsp){CAM_STATUS[idx]='unknown';updateCamStatusUI();return;}
+  CAM_STATUS[idx]='checking';updateCamStatusUI();
+  const rtspIp=(cam.rtsp||'').replace(/.*@([0-9.]+).*/,'$1').replace(/rtsp:\/\/([0-9.]+).*/,'$1');
+  const pingUrl=cam.snapshot||(rtspIp?'http://'+rtspIp+'/':null);
+  if(!pingUrl){CAM_STATUS[idx]='unknown';updateCamStatusUI();return;}
+  let cleanUrl=pingUrl;
+  try{const u=new URL(pingUrl);if(u.username||u.password){u.username='';u.password='';cleanUrl=u.toString();}}catch(e){}
+  const img=new Image();
+  const timer=setTimeout(()=>{img.src='';CAM_STATUS[idx]='offline';updateCamStatusUI();},5000);
+  img.onload=()=>{clearTimeout(timer);CAM_STATUS[idx]='online';updateCamStatusUI();};
+  img.onerror=()=>{clearTimeout(timer);CAM_STATUS[idx]='online';updateCamStatusUI();};
+  img.src=cleanUrl+'?_t='+Date.now();
+}
+function pingAllCameras(){if(CFG.cameras&&CFG.cameras.length)CFG.cameras.forEach((cam,i)=>pingCamera(cam,i));}
+function startCamPolling(){if(camPingTimer)clearInterval(camPingTimer);pingAllCameras();camPingTimer=setInterval(pingAllCameras,30000);}
+
+function updateCamStatusUI(){
+  const list=$('cam-status-list'),noCams=$('no-cams-msg');
+  if(!list)return;
+  if(!CFG.cameras||!CFG.cameras.length){
+    list.innerHTML='';
+    if(noCams)noCams.style.display='block';
+    else list.innerHTML='<div style="font-size:11px;color:var(--text3);padding:2px 0">'+(T[lang].noCams||'Камеры не настроены')+'</div>';
+    return;
+  }
+  if(noCams)noCams.style.display='none';
+  list.innerHTML=CFG.cameras.map((cam,i)=>{
+    const st=CAM_STATUS[i]||'unknown',t=T[lang];
+    const label={online:t.statusOnline,offline:t.statusOffline,checking:t.statusChecking,unknown:'—'}[st]||'—';
+    const dotCls={online:'dot-online',offline:'dot-offline',checking:'dot-checking',unknown:'dot-unknown'}[st];
+    const hasStream=cam.stream||cam.rtsp;
+    return '<div class="cam-status-item" onclick="'+(hasStream?'openStream('+i+')':'')+'">'+
+      '<span class="cam-status-name">'+(cam.name||'Camera '+(i+1))+'</span>'+
+      '<span class="cam-status-right">'+
+      '<span class="cam-status-badge dot '+dotCls+'"></span>'+
+      (hasStream?'<span style="font-size:10px;color:var(--accent)">▶</span>':'')+
+      '</span></div>';
+  }).join('');
+}
+
+// ================================================================
+// CAMERA CARDS (settings)
+// ================================================================
+function renderCamCards(){
+  const c=$('cam-cards');c.innerHTML='';camCount=0;
+  if(CFG.cameras.length===0)addCamCard();
+  else CFG.cameras.forEach(cam=>addCamCard(cam));
+}
+
+function addCamCard(data){
+  data=data||{};
+  const t=T[lang],idx=camCount++;
+  const card=document.createElement('div');card.className='cam-card';
+  card.innerHTML=
+    '<div class="cam-card-header">'+
+      '<span class="cam-card-title">'+t.camCard+' '+(idx+1)+'</span>'+
+      '<button class="cam-del-btn" onclick="this.closest(\'.cam-card\').remove()">'+t.schedDelBtn+'</button>'+
+    '</div>'+
+    '<div class="cam-row">'+
+      '<div class="setting-row"><div class="setting-label">'+t.camName+'</div><input class="setting-input cam-name" type="text" placeholder="Камера 1" value="'+esc(data.name||'')+'"></div>'+
+      '<div class="setting-row"><div class="setting-label">'+t.camRtsp+'</div><input class="setting-input cam-rtsp" type="text" placeholder="rtsp://192.168.x.x:554/stream" value="'+esc(data.rtsp||'')+'"></div>'+
+    '</div>'+
+    '<div class="cam-row">'+
+      '<div class="setting-row"><div class="setting-label">'+t.camLogin+'</div><input class="setting-input cam-login" type="text" placeholder="admin" value="'+esc(data.login||'')+'"></div>'+
+      '<div class="setting-row"><div class="setting-label">'+t.camPass+'</div><div class="input-pw"><input class="setting-input cam-pass" type="password" placeholder="••••••" value="'+esc(data.pass||'')+'"><button class="eye-btn" onclick="togglePw(this.previousElementSibling,this)">👁</button></div></div>'+
+    '</div>'+
+    '<div class="setting-row"><div class="setting-label">'+t.camSnapshot+'</div><input class="setting-input cam-snapshot" type="text" placeholder="http://192.168.0.203/cgi-bin/snapshot.cgi" value="'+esc(data.snapshot||'')+'"></div>'+
+    '<div class="setting-row"><div class="setting-label">'+t.camStream+'</div><input class="setting-input cam-stream" type="text" placeholder="http://192.168.0.203/videostream.cgi" value="'+esc(data.stream||'')+'"><div class="setting-hint">MJPEG stream для просмотра в браузере. V380 Pro: /videostream.cgi?user=admin&amp;pwd=пароль</div></div>'+
+    '<div class="test-row">'+
+      '<button class="test-btn" onclick="testSnap(this)">'+t.btnTestSnap+'</button>'+
+      '<button class="test-btn orange" onclick="testCamAlert(this)">'+t.btnTestAlert+'</button>'+
+      '<button class="test-btn" onclick="openStreamFromCard(this)" style="border-color:var(--accent);color:var(--accent)">'+t.btnView+'</button>'+
+    '</div>'+
+    '<img class="snap-preview" src="" alt="">'+
+    '<div class="test-result cam-tr"></div>';
+  $('cam-cards').appendChild(card);
+}
+
+function readCamCards(){
+  return Array.from(document.querySelectorAll('.cam-card')).map(card=>({
+    name:    card.querySelector('.cam-name').value.trim(),
+    rtsp:    card.querySelector('.cam-rtsp').value.trim(),
+    login:   card.querySelector('.cam-login').value.trim(),
+    pass:    card.querySelector('.cam-pass').value,
+    snapshot:card.querySelector('.cam-snapshot').value.trim(),
+    stream:  card.querySelector('.cam-stream').value.trim(),
+  })).filter(c=>c.rtsp||c.name);
+}
+
+// ================================================================
+// SNAPSHOT TEST
+// ================================================================
+function testSnap(btn){
+  const card=btn.closest('.cam-card');
+  const rawUrl=card.querySelector('.cam-snapshot').value.trim();
+  const imgEl=card.querySelector('.snap-preview');
+  const res=card.querySelector('.cam-tr');
+  const t=T[lang];
+  if(!rawUrl){res.textContent=t.snapNoUrl;res.className='test-result cam-tr fail';return;}
+  let cleanUrl=rawUrl;
+  try{const u=new URL(rawUrl);if(u.username||u.password){u.username='';u.password='';cleanUrl=u.toString();}}catch(e){res.textContent='✗ Неверный URL';res.className='test-result cam-tr fail';return;}
+  btn.disabled=true;btn.style.opacity='.5';
+  res.className='test-result cam-tr';res.textContent='';imgEl.style.display='none';
+  if(window.location.protocol==='https:'&&rawUrl.startsWith('http:')){
+    res.innerHTML=t.snapMixed;res.className='test-result cam-tr ok';
+    btn.disabled=false;btn.style.opacity='1';return;
+  }
+  // Try fetch with ngrok bypass header first
+  fetch(cleanUrl+'?_t='+Date.now(),{mode:'cors',headers:{'ngrok-skip-browser-warning':'true'}})
+    .then(r=>{
+      if(!r.ok)throw new Error('HTTP '+r.status);
+      return r.blob();
+    })
+    .then(blob=>{
+      if(blob.type.includes('html'))throw new Error('ngrok warning page');
+      const url=URL.createObjectURL(blob);
+      imgEl.src=url;imgEl.style.display='block';
+      res.textContent=t.snapOk||'Snapshot OK!';res.className='test-result cam-tr ok';
+      btn.disabled=false;btn.style.opacity='1';
+    })
+    .catch(()=>{
+      // Fallback to img tag
+      const i=new Image();
+      const timer=setTimeout(()=>{i.src='';res.textContent='✗ Timeout. Check URL and WiFi.';res.className='test-result cam-tr fail';btn.disabled=false;btn.style.opacity='1';},6000);
+      i.onload=()=>{clearTimeout(timer);imgEl.src=cleanUrl;imgEl.style.display='block';res.textContent=t.snapOk;res.className='test-result cam-tr ok';btn.disabled=false;btn.style.opacity='1';};
+      i.onerror=()=>{clearTimeout(timer);res.innerHTML=t.snapCors;res.className='test-result cam-tr ok';btn.disabled=false;btn.style.opacity='1';};
+      i.src=cleanUrl+'?_t='+Date.now();
+    });
+}
+
+async function testCamAlert(btn){
+  const t=T[lang];
+  if(!CFG.tgToken||!CFG.tgChatId){alert(t.alertNoTg);return;}
+  const card=btn.closest('.cam-card');
+  const cam={name:card.querySelector('.cam-name').value.trim()||'Test',rtsp:card.querySelector('.cam-rtsp').value.trim(),snapshot:card.querySelector('.cam-snapshot').value.trim()};
+  const res=card.querySelector('.cam-tr');
+  btn.disabled=true;btn.style.opacity='.5';res.className='test-result cam-tr';res.textContent='';
+  await triggerAlert(cam,'test',t.tgAlertManual);
+  res.textContent=t.alertSent;res.className='test-result cam-tr ok';
+  btn.disabled=false;btn.style.opacity='1';
+}
+
+function openStreamFromCard(btn){
+  const card=btn.closest('.cam-card');
+  const cam={
+    name:card.querySelector('.cam-name').value.trim()||'Camera',
+    rtsp:card.querySelector('.cam-rtsp').value.trim(),
+    stream:card.querySelector('.cam-stream').value.trim(),
+    snapshot:card.querySelector('.cam-snapshot').value.trim(),
+    login:card.querySelector('.cam-login').value.trim(),
+    pass:card.querySelector('.cam-pass').value,
+  };
+  openStreamDirect(cam);
+}
+
+// ================================================================
+// PASSWORD VIS
+// ================================================================
+function togglePw(inputOrId,btn){
+  const inp=(typeof inputOrId==='string')?$(inputOrId):inputOrId;
+  if(!inp)return;
+  inp.type=inp.type==='password'?'text':'password';
+  btn.textContent=inp.type==='password'?'👁':'🙈';
+}
+
+// ================================================================
+// STREAM VIEWER
+// ================================================================
+let streamCam=null,streamRefreshTimer=null,streamMode='mjpeg',streamFrameCount=0,streamStartTime=0;
+const STREAM_MODES=['mjpeg','refresh'];
+
+function openStream(camIdx){
+  const cam=CFG.cameras[camIdx];
+  if(!cam)return;
+  openStreamDirect(cam);
+}
+
+function openStreamDirect(cam){
+  streamCam=cam;
+  streamFrameCount=0;streamStartTime=Date.now();
+  const t=T[lang];
+  setText('stream-cam-name','📷 '+(cam.name||('Camera '+(CFG.cameras.findIndex(function(x){return x===cam;})+1||1))).toUpperCase());
+  $('stream-modal').classList.add('open');
+  const hasStream=cam.stream&&cam.stream.trim();
+  const hasMjpeg=hasStream&&!cam.stream.includes('.cgi?')&&cam.stream.includes('videostream');
+  streamMode=hasStream?'mjpeg':'refresh';
+  setText('stream-mode-btn',t.streamMjpeg);
+  setStreamStatus('loading',t.streamConnecting);
+  startStream();
+}
+
+function startStream(){
+  stopStream();
+  const cam=streamCam,t=T[lang];
+  const imgEl=$('stream-img'),errEl=$('stream-error');
+  imgEl.style.display='none';errEl.style.display='none';
+
+  if(streamMode==='mjpeg'&&cam.stream){
+    // MJPEG: browser natively handles multipart/x-mixed-replace stream
+    let streamUrl=cam.stream;
+    // Append credentials as query params (some cameras require this)
+    if(cam.login&&!streamUrl.includes('user=')){
+      streamUrl+=(streamUrl.includes('?')?'&':'?')+'user='+encodeURIComponent(cam.login)+'&pwd='+encodeURIComponent(cam.pass||'');
+    }
+    imgEl.style.display='block';
+    setStreamStatus('loading',t.streamConnecting);
+    imgEl.onload=()=>{
+      streamFrameCount++;
+      setStreamStatus('live',t.streamLive);
+      updateStreamInfo();
+    };
+    imgEl.onerror=()=>{
+      // MJPEG failed — fallback to refresh mode
+      imgEl.onload=null; imgEl.onerror=null;
+      streamMode='refresh';
+      setText('stream-mode-btn',t.streamRefresh);
+      startStream();
+    };
+    imgEl.src=streamUrl;
+    // Update info every second while streaming
+    streamRefreshTimer=setInterval(()=>{
+      if(streamFrameCount>0) updateStreamInfo();
+    },1000);
+  } else if(streamMode==='refresh'&&(cam.snapshot||cam.stream)){
+    // Snapshot refresh: pull new image every 500ms
+    imgEl.style.display='block';
+    setStreamStatus('loading',t.streamConnecting);
+    let refreshUrl=cam.snapshot||cam.stream;
+    let cleanUrl=refreshUrl;
+    try{const u=new URL(refreshUrl);if(u.username||u.password){u.username='';u.password='';cleanUrl=u.toString();}}catch(e){}
+    let consecutiveFails=0;
+    const doRefresh=()=>{
+      if(!streamRefreshTimer)return;
+      const newImg=new Image();
+      newImg.onload=()=>{
+        imgEl.src=newImg.src;streamFrameCount++;consecutiveFails=0;
+        setStreamStatus('live',t.streamLive);updateStreamInfo();
+      };
+      newImg.onerror=()=>{
+        consecutiveFails++;
+        if(consecutiveFails>=3){setStreamStatus('loading',t.streamConnecting);}
+        if(consecutiveFails>=10){stopStream();showStreamError();}
+      };
+      newImg.src=cleanUrl+'?_t='+Date.now();
+    };
+    doRefresh();
+    streamRefreshTimer=setInterval(doRefresh,700);
+  } else {
+    showStreamError();
+  }
+}
+
+function showStreamError(){
+  const t=T[lang];
+  const si=$('stream-img'); if(si) si.style.display='none';
+  const e=$('stream-error'); if(!e) return;
+  e.style.display='block';
+  const errMsgEl=$('stream-error-msg');
+  if(errMsgEl) errMsgEl.textContent=t.streamErrMsg||'\u041d\u0435 \u0443\u0434\u0430\u043b\u043e\u0441\u044c \u043f\u043e\u0434\u043a\u043b\u044e\u0447\u0438\u0442\u044c\u0441\u044f \u043a \u043a\u0430\u043c\u0435\u0440\u0435';
+  const isHttps=window.location.protocol==='https:';
+  const camStream=(streamCam&&streamCam.stream)||'';
+  const mixedContent=isHttps&&camStream.startsWith('http:');
+  const camIp=(streamCam&&streamCam.rtsp||'').replace(/.*@([0-9.]+).*/,'$1')||'192.168.0.203';
+  const login=(streamCam&&streamCam.login)||'admin';
+  const pass=(streamCam&&streamCam.pass)||'PASS';
+  const directUrl=camStream||('http://'+camIp+'/videostream.cgi?user='+login+'&pwd='+pass);
+  let hint='';
+  if(mixedContent){
+    hint+=
+      '<div style="background:rgba(255,153,0,.12);border:1px solid rgba(255,153,0,.35);border-radius:8px;padding:12px;margin-bottom:12px;text-align:left">'+
+      '<b style="color:var(--orange)">\u26a0\ufe0f \u041f\u0440\u043e\u0431\u043b\u0435\u043c\u0430: Mixed Content</b><br>'+
+      '<span style="color:var(--text2)">\u0421\u0430\u0439\u0442 \u0440\u0430\u0431\u043e\u0442\u0430\u0435\u0442 \u043f\u043e HTTPS, \u043a\u0430\u043c\u0435\u0440\u0430 \u043f\u043e HTTP.<br>Chrome \u0431\u043b\u043e\u043a\u0438\u0440\u0443\u0435\u0442 \u0442\u0430\u043a\u043e\u0435 \u043f\u043e\u0434\u043a\u043b\u044e\u0447\u0435\u043d\u0438\u0435.</span><br><br>'+
+      '<b>\u0420\u0435\u0448\u0435\u043d\u0438\u0435:</b> \u0420\u0430\u0437\u0440\u0435\u0448\u0438\u0442\u044c \u0432 Chrome:<br>'+
+      '<span style="color:var(--text3);font-size:10px">1. \u041a\u043b\u0438\u043a\u043d\u0438 \u0437\u043d\u0430\u0447\u043e\u043a \u2b54 \u043f\u0435\u0440\u0435\u0434 \u0430\u0434\u0440\u0435\u0441\u043d\u043e\u0439 \u0441\u0442\u0440\u043e\u043a\u043e\u0439 \u2192 \u041d\u0430\u0441\u0442\u0440\u043e\u0439\u043a\u0438 \u0441\u0430\u0439\u0442\u0430</span><br>'+
+      '<span style="color:var(--text3);font-size:10px">2. \u041d\u0435\u0437\u0430\u0449\u0438\u0449\u0451\u043d\u043d\u043e\u0435 \u0441\u043e\u0434\u0435\u0440\u0436\u0438\u043c\u043e\u0435 \u2192 \u0420\u0430\u0437\u0440\u0435\u0448\u0438\u0442\u044c</span><br>'+
+      '</div>';
+  }
+  hint+=
+    '<div style="text-align:left">'+
+    '<b>Stream URL \u0434\u043b\u044f V380 Pro:</b><br>'+
+    '<span style="color:var(--accent);word-break:break-all;font-size:11px">'+
+    'http://'+camIp+'/videostream.cgi?user='+login+'&amp;pwd='+pass+
+    '</span></div>';
+  const hintEl=$('stream-error-hint');
+  if(hintEl) hintEl.innerHTML=hint;
+  setStreamStatus('error',t.streamError||'\u041e\u0448\u0438\u0431\u043a\u0430 \u043f\u043e\u0442\u043e\u043a\u0430');
+}
+function setStreamStatus(state,text){
+  const dot=$('stream-dot'),txt=$('stream-status-txt');
+  if(dot){dot.className='stream-dot';if(state==='live')dot.classList.add('live');else if(state==='loading')dot.classList.add('loading');}
+  if(txt)txt.textContent=text;
+}
+
+function updateStreamInfo(){
+  const elapsed=(Date.now()-streamStartTime)/1000;
+  const fps=elapsed>0?(streamFrameCount/elapsed).toFixed(1):0;
+  setText('stream-info',streamFrameCount+' frames · '+fps+' fps');
+}
+
+function stopStream(){
+  if(streamRefreshTimer){clearInterval(streamRefreshTimer);streamRefreshTimer=null;}
+  const imgEl=$('stream-img');if(imgEl){imgEl.onload=null;imgEl.onerror=null;imgEl.src='';}
+}
+
+function closeStream(){
+  stopStream();
+  $('stream-modal').classList.remove('open');
+  streamCam=null;
+}
+
+function cycleStreamMode(){
+  const t=T[lang];
+  const modes=STREAM_MODES;
+  const idx=modes.indexOf(streamMode);
+  streamMode=modes[(idx+1)%modes.length];
+  setText('stream-mode-btn',streamMode==='mjpeg'?t.streamMjpeg:t.streamRefresh);
+  streamFrameCount=0;streamStartTime=Date.now();
+  startStream();
+}
+
+function toggleFullscreen(){
+  const body=$('stream-body');
+  if(!document.fullscreenElement){body.requestFullscreen&&body.requestFullscreen();}
+  else{document.exitFullscreen&&document.exitFullscreen();}
+}
+
+// ================================================================
+// SCHEDULE ENGINE
+// ================================================================
+let schedTimer=null;
+
+function startScheduleEngine(){
+  if(schedTimer)clearInterval(schedTimer);
+  checkSchedule();
+  schedTimer=setInterval(checkSchedule,60000);
+}
+
+function checkSchedule(){
+  if(!CFG.schedEnabled||!CFG.schedules||!CFG.schedules.length)return;
+  const now=new Date();
+  const curMin=now.getHours()*60+now.getMinutes();
+  const curDay=(now.getDay()+6)%7; // 0=Mon..6=Sun
+  for(const sched of CFG.schedules){
+    if(!sched.enabled)continue;
+    if(!sched.days||!sched.days.includes(curDay))continue;
+    const [fh,fm]=sched.fromTime.split(':').map(Number);
+    const [th,tm]=sched.toTime.split(':').map(Number);
+    const fromMin=fh*60+fm,toMin=th*60+tm;
+    const inWindow=(fromMin<=toMin)?(curMin>=fromMin&&curMin<toMin):(curMin>=fromMin||curMin<toMin);
+    if(inWindow){
+      if(sched.action==='arm'&&!CFG.detection){armSystem();}
+      else if(sched.action==='disarm'&&CFG.detection){disarmSystem();}
+    }
+  }
+}
+
+function armSystem(){
+  CFG.detection=true;CFG.alerts=true;CFG.autoRec=true;
+  setOn('t-det',true);setOn('t-alert',true);setOn('t-rec',true);syncPills();
+  console.log('[Schedule] ARM at',new Date().toLocaleTimeString());
+}
+function disarmSystem(){
+  CFG.detection=false;CFG.alerts=false;
+  setOn('t-det',false);setOn('t-alert',false);syncPills();
+  console.log('[Schedule] DISARM at',new Date().toLocaleTimeString());
+}
+
+// ================================================================
+// SCHEDULE CARDS (settings)
+// ================================================================
+function renderSchedCards(){
+  const c=$('sched-cards');c.innerHTML='';schedCount=0;
+  CFG.schedules.forEach(s=>addSchedCard(s));
+}
+
+function addSchedCard(data){
+  data=data||{};
+  const t=T[lang],idx=schedCount++;
+  const days=t.days||['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+  const selDays=data.days||[0,1,2,3,4];
+  const daysHtml=days.map((d,i)=>'<button type="button" class="day-btn'+(selDays.includes(i)?' on':'')+'" data-day="'+i+'" onclick="this.classList.toggle(\'on\')">'+d+'</button>').join('');
+  const isActive=data.enabled!==false;
+  const card=document.createElement('div');card.className='sched-card';
+  card.innerHTML=
+    '<div class="sched-card-header">'+
+      '<span class="sched-card-title">'+t.schedCard+' '+(idx+1)+'</span>'+
+      '<div style="display:flex;align-items:center;gap:8px">'+
+        '<span class="sched-status '+(isActive?'sched-active':'sched-inactive')+'" id="sched-status-'+idx+'">'+(isActive?t.schedStatusActive:t.schedStatusInactive)+'</span>'+
+        '<button class="cam-del-btn" onclick="this.closest(\'.sched-card\').remove()">'+t.schedDelBtn+'</button>'+
+      '</div>'+
+    '</div>'+
+    '<div class="toggle-row" style="padding:8px 12px">'+
+      '<div class="toggle-info"><span class="toggle-name">'+t.schedEnabled+'</span></div>'+
+      '<button class="toggle'+(isActive?' on':'')+'" onclick="this.classList.toggle(\'on\')"></button>'+
+    '</div>'+
+    '<div class="time-row">'+
+      '<div class="setting-row"><div class="setting-label">'+t.schedFrom+'</div><input class="setting-input sched-from" type="time" value="'+(data.fromTime||'22:00')+'"></div>'+
+      '<div class="setting-row"><div class="setting-label">'+t.schedTo+'</div><input class="setting-input sched-to" type="time" value="'+(data.toTime||'07:00')+'"></div>'+
+    '</div>'+
+    '<div class="setting-row"><div class="setting-label">'+t.schedDays+'</div><div class="days-row">'+daysHtml+'</div></div>'+
+    '<div class="setting-row"><div class="setting-label">'+t.schedAction+'</div>'+
+      '<select class="setting-select sched-action">'+
+        '<option value="arm"'+(data.action==='arm'?' selected':'')+'>'+t.schedArm+'</option>'+
+        '<option value="disarm"'+(data.action==='disarm'?' selected':'')+'>'+t.schedDisarm+'</option>'+
+      '</select>'+
+    '</div>';
+  $('sched-cards').appendChild(card);
+}
+
+function readSchedCards(){
+  return Array.from(document.querySelectorAll('.sched-card')).map(card=>({
+    enabled:    card.querySelector('.toggle').classList.contains('on'),
+    fromTime:   card.querySelector('.sched-from').value||'22:00',
+    toTime:     card.querySelector('.sched-to').value||'07:00',
+    days:       Array.from(card.querySelectorAll('.day-btn.on')).map(b=>parseInt(b.dataset.day)),
+    action:     card.querySelector('.sched-action').value||'arm',
+  }));
+}
+
+// ================================================================
+// INIT
+// ================================================================
+(function init(){
+  try{
+    const saved=localStorage.getItem('sc_hist');
+    if(saved&&CFG.saveHistory){
+      const parsed=JSON.parse(saved);
+      if(Array.isArray(parsed)&&parsed.length){
+        chatHistory=parsed;
+        const wb=$('welcome');if(wb)wb.remove();
+        chatHistory.forEach(m=>{if(m.role==='user')appendUserMsg(m.content);else appendBotMsg(m.content);});
+      }
+    }
+  }catch(e){}
+  // Load saved config first
+  loadCFG();
+  // Sync language from saved config
+  if(CFG.lang && CFG.lang !== lang) setLang(CFG.lang);
+  setTimeout(()=>{
+    if(CFG.tgToken&&CFG.tgChatId)startTgPolling();else updateTgBotDot(false);
+    updateCamStatusUI();
+    startScheduleEngine();
+    // Auto-start AI detector if was enabled
+    if(CFG.aiDetEnabled && CFG.cameras && CFG.cameras.length) {
+      setTimeout(startAiDetector, 2000);
+    }
+  },800);
+})();
+
+// ================================================================
+// AI PERSON DETECTION (Claude Vision)
+// ================================================================
+let aiDetectTimer = null;
+let aiDetectRunning = false;
+let aiLastAlertTime = 0;
+let aiScanCount = 0;
+
+function toggleAiDetection() {
+  const btn = document.getElementById('ai-detect-toggle');
+  if (!btn) return;
+  btn.classList.toggle('on');
+  if (btn.classList.contains('on')) {
+    startAiDetection();
+  } else {
+    stopAiDetection();
+  }
+}
+
+function startAiDetection() {
+  if (aiDetectRunning) return;
+  const cam = CFG.cameras && CFG.cameras[0];
+  const t = T[lang];
+  if (!cam || (!cam.snapshot && !cam.stream)) {
+    updateAiStatusUI('stopped', t.aiNoCamera, '');
+    const btn = document.getElementById('ai-detect-toggle');
+    if (btn) btn.classList.remove('on');
+    return;
+  }
+  aiDetectRunning = true;
+  updateAiStatusUI('scanning', t.aiStatusScanning, '');
+  runAiScan();
+  aiDetectTimer = setInterval(runAiScan, (CFG.aiDetectInterval || 10) * 1000);
+}
+
+function stopAiDetection() {
+  aiDetectRunning = false;
+  if (aiDetectTimer) { clearInterval(aiDetectTimer); aiDetectTimer = null; }
+  const t = T[lang];
+  updateAiStatusUI('stopped', t.aiStatusStopped, '');
+}
+
+async function runAiScan() {
+  if (!aiDetectRunning) return;
+  if (!CFG.detection) return; // respect main detection toggle
+
+  const cam = CFG.cameras && CFG.cameras[0];
+  if (!cam) return;
+  const t = T[lang];
+
+  updateAiStatusUI('scanning', t.aiStatusScanning, '');
+
+  try {
+    // Step 1: grab snapshot as base64
+    const b64 = await getSnapshotBase64(cam);
+    if (!b64) {
+      updateAiStatusUI('stopped', t.aiNoCamera + ' (snapshot fail)', '');
+      return;
+    }
+
+    // Step 2: ask Claude Vision
+    const result = await analyzeFrameWithClaude(b64);
+    aiScanCount++;
+    const timeStr = new Date().toLocaleTimeString(lang === 'uk' ? 'uk-UA' : 'ru-RU', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+
+    if (result === 'YES') {
+      updateAiStatusUI('detected', t.aiStatusDetected, (t.aiLastScan || 'Скан: ') + timeStr);
+      // Cooldown check
+      const now = Date.now();
+      const cooldownMs = (CFG.aiAlertCooldown || 60) * 1000;
+      if (now - aiLastAlertTime > cooldownMs) {
+        aiLastAlertTime = now;
+        await triggerAlert(cam, 'motion', t.tgAlertPerson || 'Обнаружен человек');
+      }
+    } else {
+      updateAiStatusUI('clear', t.aiStatusClear, (t.aiLastScan || 'Скан: ') + timeStr);
+    }
+  } catch (err) {
+    console.warn('AI scan error:', err.message);
+    updateAiStatusUI('scanning', t.aiStatusScanning + ' (err)', '');
+  }
+}
+
+async function getSnapshotBase64(cam) {
+  // Build snapshot URL — strip credentials from URL
+  let rawUrl = cam.snapshot || cam.stream;
+  if (!rawUrl) return null;
+
+  // For stream URL, try to use snapshot CGI instead
+  if (!cam.snapshot && cam.stream) {
+    // Try to derive snapshot from stream URL
+    const ip = (cam.stream || '').replace(/.*?([0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}).*/, '$1');
+    if (ip) rawUrl = 'http://' + ip + '/cgi-bin/snapshot.cgi';
+  }
+
+  let fetchUrl = rawUrl;
+  let authHeader = null;
+  try {
+    const u = new URL(rawUrl);
+    if (u.username || u.password) {
+      authHeader = 'Basic ' + btoa(u.username + ':' + u.password);
+      u.username = ''; u.password = '';
+      fetchUrl = u.toString();
+    }
+  } catch(e) { return null; }
+
+  // Add camera credentials if URL has none but cam has login
+  if (!authHeader && cam.login) {
+    authHeader = 'Basic ' + btoa(cam.login + ':' + (cam.pass || ''));
+  }
+
+  try {
+    const opts = { mode: 'cors' };
+    if (authHeader) opts.headers = { Authorization: authHeader };
+    const resp = await fetch(fetchUrl + '?_t=' + Date.now(), opts);
+    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+    const blob = await resp.blob();
+    if (!blob.type.startsWith('image/')) throw new Error('Not image: ' + blob.type);
+
+    return await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const base64 = reader.result.split(',')[1];
+        resolve(base64);
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    });
+  } catch(e) {
+    console.warn('Snapshot fetch failed:', e.message);
+    return null;
+  }
+}
+
+async function analyzeFrameWithClaude(base64Image) {
+  const resp = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'claude-haiku-4-5-20251001', // fast + cheap for vision scanning
+      max_tokens: 10,
+      messages: [{
+        role: 'user',
+        content: [
+          {
+            type: 'image',
+            source: {
+              type: 'base64',
+              media_type: 'image/jpeg',
+              data: base64Image
+            }
+          },
+          {
+            type: 'text',
+            text: 'Is there a person (human being) visible in this image? Answer only YES or NO.'
+          }
+        ]
+      }]
+    })
+  });
+
+  if (!resp.ok) throw new Error('Claude API: HTTP ' + resp.status);
+  const data = await resp.json();
+  const answer = (data.content || [])
+    .filter(b => b.type === 'text')
+    .map(b => b.text)
+    .join('')
+    .trim()
+    .toUpperCase();
+  return answer.startsWith('YES') ? 'YES' : 'NO';
+}
+
+function updateAiStatusUI(state, statusText, infoText) {
+  const dot = document.getElementById('ai-dot');
+  const statusEl = document.getElementById('ai-status-txt');
+  const infoEl = document.getElementById('ai-detect-info');
+
+  if (dot) {
+    dot.className = 'ai-detect-dot';
+    if (state === 'scanning') dot.classList.add('scanning');
+    else if (state === 'detected') dot.classList.add('detected');
+    else if (state === 'clear') dot.classList.add('clear');
+  }
+  if (statusEl) statusEl.textContent = statusText;
+  if (infoEl && infoText !== undefined) infoEl.textContent = infoText;
+}
+
+
+// ================================================================
+// AI VISION DETECTION
+// ================================================================
+let aiDetTimer=null,aiDetRunning=false,aiDetLastAlert=0;
+
+function updateAiDetUI(){
+  const on=isOn('t-ai-det');
+  const box=$('ai-det-box');if(box)box.style.display=on?'flex':'none';
+  const btn=$('ai-det-toggle-btn');
+  if(btn){const t=T[lang];btn.textContent=aiDetRunning?(t.aiDetBtnStop||'Stop'):(t.aiDetBtnStart||'Start');}
+}
+
+function refreshDetCamSelect(){
+  const sel=$('s-detect-cam');if(!sel)return;
+  const cams=CFG.cameras||[];
+  sel.innerHTML=cams.map((cam,i)=>'<option value="'+i+'">'+(cam.name||'Camera '+(i+1))+'</option>').join('')||'<option value="0">Camera 1</option>';
+  // Clamp index to valid range
+  const maxIdx=Math.max(0,cams.length-1);
+  const idx=Math.min(Math.max(0,CFG.detectCamIdx||0),maxIdx);
+  CFG.detectCamIdx=idx;
+  sel.value=String(idx);
+}
+
+function toggleAiDetector(){
+  if(aiDetRunning)stopAiDetector();else startAiDetector();
+}
+
+function startAiDetector(){
+  if(aiDetRunning)return;
+  const t=T[lang],camIdx=CFG.detectCamIdx||0,cam=(CFG.cameras||[])[camIdx];
+  if(!cam||!cam.snapshot){setAiDetStatus('error',t.aiDetNoSnapshot||'No snapshot URL');return;}
+  aiDetRunning=true;updateAiDetUI();
+  setAiDetStatus('running',t.aiDetRunning||'Running...');
+  schedNextCheck();
+}
+
+function stopAiDetector(){
+  aiDetRunning=false;if(aiDetTimer){clearTimeout(aiDetTimer);aiDetTimer=null;}
+  setAiDetStatus('idle',T[lang].aiDetNotActive||'Not active');updateAiDetUI();
+}
+
+function schedNextCheck(){
+  if(!aiDetRunning)return;
+  const now=Date.now(),cooldownMs=(CFG.detectCooldown||120)*1000;
+  const coolLeft=Math.max(0,(aiDetLastAlert+cooldownMs)-now);
+  const intervalMs=(CFG.detectInterval||30)*1000;
+  const delay=coolLeft>0?coolLeft:intervalMs;
+  if(coolLeft>0)setAiDetStatus('cooldown',T[lang].aiDetCooldown||'Cooldown...');
+  aiDetTimer=setTimeout(runCycle,delay);
+}
+
+async function runCycle(){if(!aiDetRunning)return;await analyzeFrame(CFG.detectCamIdx||0,false);schedNextCheck();}
+
+async function runDetectionNow(){
+  const btn=$('ai-det-run-btn');if(btn){btn.disabled=true;btn.style.opacity='.5';}
+  await analyzeFrame(CFG.detectCamIdx||0,true);
+  if(btn){btn.disabled=false;btn.style.opacity='1';}
+}
+
+async function analyzeFrame(camIdx,manual){
+  const t=T[lang],cam=(CFG.cameras||[])[camIdx];
+  if(!cam||!cam.snapshot){setAiDetStatus('error',t.aiDetNoSnapshot||'No snapshot URL');return;}
+  setAiDetStatus('checking',t.aiDetChecking||'Analyzing...');
+
+  let imageBase64=null,imageMime='image/jpeg';
+  // Strategy 1: fetch() — works same-protocol or CORS-enabled camera
+  // Strategy 2: img→canvas — works for HTTP cameras when page is also HTTP
+  // Strategy 3: use already-loaded stream img (if stream viewer is open)
+  try{
+    let snapUrl=cam.snapshot,authHeader=null;
+    try{const u=new URL(snapUrl);if(u.username||u.password){authHeader='Basic '+btoa(u.username+':'+u.password);u.username='';u.password='';snapUrl=u.toString();}}catch(e){}
+
+    const isMixed = window.location.protocol==='https:' && snapUrl.startsWith('http:');
+    if(isMixed){
+      // HTTPS→HTTP: fetch is blocked, try img→canvas
+      const fb=await captureViaImg(snapUrl) || await captureFromStream();
+      if(fb){imageBase64=fb.base64;imageMime=fb.mime;}
+      else{
+        setAiDetStatus('error',
+          'Mixed content: атворіть приложення через HTTP, або відкрий потік камери');
+        setSbAiStatus('error','❌ Mixed content');
+        return;
+      }
+    } else {
+      const opts={mode:'cors',headers:{'ngrok-skip-browser-warning':'true'}};
+      if(authHeader)opts.headers={...opts.headers,Authorization:authHeader};
+      const resp=await fetch(snapUrl+'?_t='+Date.now(),opts);
+      if(!resp.ok)throw new Error('HTTP '+resp.status);
+      const blob=await resp.blob();
+      // Check if ngrok returned HTML warning page instead of image
+      if(blob.type.includes('html')){
+        throw new Error('ngrok browser warning — open URL in browser first or header bypass failed');
+      }
+      imageMime=blob.type||'image/jpeg';
+      imageBase64=await blobToBase64(blob);
+    }
+  }catch(e){
+    console.warn('AI det: snapshot fetch failed:',e.message);
+    const fb=await captureFromStream() || await captureViaImg(cam.snapshot);
+    if(!fb){
+      setAiDetStatus('error',(t.aiDetError||'Error')+': snapshot unavailable. '+
+        'Відкрий потік камери через кнопку ▶');
+      setSbAiStatus('error','❌ Недоступно');
+      return;
+    }
+    imageBase64=fb.base64;imageMime=fb.mime;
+  }
+
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-haiku-4-5-20251001',max_tokens:60,
+        messages:[{role:'user',content:[
+          {type:'image',source:{type:'base64',media_type:imageMime,data:imageBase64}},
+          {type:'text',text:'Is there a person (human being) visible in this image? Answer ONLY with YES or NO.'}
+        ]}]
+      })
+    });
+    if(!res.ok)throw new Error('Claude API '+res.status);
+    const data=await res.json();
+    const answer=((data.content||[]).find(b=>b.type==='text')?.text||'').trim().toUpperCase();
+    const now=new Date().toLocaleTimeString(lang==='uk'?'uk-UA':'ru-RU',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    const lc=$('ai-det-last-check');
+    if(lc)lc.textContent=(t.aiDetLastCheck||'Last: ')+now+' — '+(answer.includes('YES')?'PERSON!':'clear');
+    const slc=$('sb-ai-last');
+    if(slc)slc.textContent=(t.aiDetLastCheck||'Last: ')+now;
+
+    if(answer.includes('YES')){
+      setAiDetStatus('alert',t.aiDetPersonFound||'Person detected!');
+      aiDetLastAlert=Date.now();
+      if(CFG.alerts&&CFG.tgToken&&CFG.tgChatId){
+        const caption=(t.aiDetTgMsg||'Person detected!')+
+          '\n\u{1F4F7} '+(cam.name||'Camera')+
+          '\n\u{1F550} '+new Date().toLocaleString(lang==='uk'?'uk-UA':'ru-RU')+
+          '\n_SmartCam AI_';
+        const sent=await sendTgPhotoBase64(imageBase64,imageMime,caption);
+        if(!sent)await sendTgText(cam,'motion',t.aiDetTgMsg||'Person detected');
+      }
+    }else{
+      if(aiDetRunning)setAiDetStatus('running',t.aiDetRunning||'Running...');
+    }
+  }catch(e){
+    console.error('AI det:',e.message);
+    setAiDetStatus('error',(T[lang].aiDetError||'Error')+': '+e.message);
+  }
+}
+
+function setAiDetStatus(state,msg){
+  const dot=$('ai-det-dot'),txt=$('ai-det-status-txt');
+  const map={idle:'dot-unknown',running:'dot-online',checking:'dot-checking',alert:'dot-offline',error:'dot-offline',cooldown:'dot-checking'};
+  if(dot){dot.className='dot '+(map[state]||'dot-unknown');}
+  if(txt)txt.textContent=msg||'';
+  setSbAiStatus(state,msg);
+}
+
+function setSbAiStatus(state,msg){
+  const dot=$('sb-ai-dot'),txt=$('sb-ai-status');
+  const map={idle:'dot-unknown',running:'dot-online',checking:'dot-checking',alert:'dot-offline',error:'dot-offline',cooldown:'dot-checking'};
+  if(dot){dot.className='dot '+(map[state]||'dot-unknown');}
+  if(txt)txt.textContent=msg||'';
+  const tog=$('sb-ai-toggle');
+  if(tog)tog.classList.toggle('on',aiDetRunning);
+}
+
+function sbAiToggle(){
+  if(aiDetRunning){stopAiDetector();}
+  else{
+    // sync CFG from current settings before starting
+    const camSel=$('s-detect-cam');if(camSel)CFG.detectCamIdx=parseInt(camSel.value)||0;
+    startAiDetector();
+  }
+  const tog=$('sb-ai-toggle');if(tog)tog.classList.toggle('on',aiDetRunning);
+}
+
+function blobToBase64(blob){
+  return new Promise((res,rej)=>{
+    const r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.onerror=()=>rej(new Error('FileReader'));r.readAsDataURL(blob);
+  });
+}
+
+async function captureFromStream(){
+  const img=$('stream-img');if(!img||!img.src||!img.naturalWidth)return null;
+  try{
+    const cv=document.createElement('canvas');cv.width=img.naturalWidth||640;cv.height=img.naturalHeight||480;
+    cv.getContext('2d').drawImage(img,0,0);
+    const d=cv.toDataURL('image/jpeg',.85);return{base64:d.split(',')[1],mime:'image/jpeg'};
+  }catch(e){return null;}
+}
+
+// Load image via img tag then draw to canvas (works for same-origin / HTTP pages)
+function captureViaImg(url){
+  return new Promise(resolve=>{
+    if(!url){resolve(null);return;}
+    let cleanUrl=url;
+    try{const u=new URL(url);if(u.username||u.password){u.username='';u.password='';cleanUrl=u.toString();}}catch(e){}
+    const img=new Image();img.crossOrigin='anonymous';
+    const timer=setTimeout(()=>{resolve(null);},6000);
+    img.onload=()=>{
+      clearTimeout(timer);
+      try{
+        const cv=document.createElement('canvas');
+        cv.width=img.naturalWidth||640;cv.height=img.naturalHeight||480;
+        cv.getContext('2d').drawImage(img,0,0);
+        const d=cv.toDataURL('image/jpeg',.85);
+        resolve({base64:d.split(',')[1],mime:'image/jpeg'});
+      }catch(e){
+        // Canvas tainted (cross-origin) — try without crossOrigin
+        const img2=new Image();
+        img2.onload=()=>{
+          try{
+            const cv2=document.createElement('canvas');
+            cv2.width=img2.naturalWidth||640;cv2.height=img2.naturalHeight||480;
+            cv2.getContext('2d').drawImage(img2,0,0);
+            const d2=cv2.toDataURL('image/jpeg',.85);
+            resolve({base64:d2.split(',')[1],mime:'image/jpeg'});
+          }catch(e2){resolve(null);}
+        };
+        img2.onerror=()=>resolve(null);
+        img2.src=cleanUrl+'?_t='+Date.now();
+      }
+    };
+    img.onerror=()=>{clearTimeout(timer);resolve(null);};
+    img.src=cleanUrl+'?_t='+Date.now();
+  });
+}
+
+async function sendTgPhotoBase64(base64,mime,caption){
+  if(!CFG.tgToken||!CFG.tgChatId)return false;
+  try{
+    const b=atob(base64),arr=new Uint8Array(b.length);
+    for(let i=0;i<b.length;i++)arr[i]=b.charCodeAt(i);
+    const fd=new FormData();
+    fd.append('chat_id',CFG.tgChatId);
+    fd.append('photo',new Blob([arr],{type:mime}),'detect.jpg');
+    fd.append('caption',caption);fd.append('parse_mode','Markdown');
+    const r=await fetch('https://api.telegram.org/bot'+CFG.tgToken+'/sendPhoto',{method:'POST',body:fd});
+    return (await r.json()).ok;
+  }catch(e){console.warn('tgPhotoBase64:',e.message);return false;}
+}
+
+// Patch translateModal to update AI det labels
+const _omTM=translateModal;
+translateModal=function(l){
+  _omTM(l);const t=T[l];
+  setText('lb-ai-det',t.lbAiDet||'AI Detection');
+  setText('lb-ai-det-sub',t.lbAiDetSub||'');
+  setText('lb-detect-interval',t.lbDetInterval||'Interval');
+  setText('lb-detect-cooldown',t.lbDetCooldown||'Cooldown');
+  setText('lb-detect-cam',t.lbDetCam||'Camera');
+  const rb=$('ai-det-run-btn');if(rb)rb.textContent=t.aiDetBtnCheck||'Check now';
+  const tb=$('ai-det-toggle-btn');if(tb)tb.textContent=aiDetRunning?(t.aiDetBtnStop||'Stop'):(t.aiDetBtnStart||'Start');
+};
+
+
+function retryStream(){
+  var se=$('stream-error');if(se)se.style.display='none';
+  streamFrameCount=0;streamStartTime=Date.now();startStream();
+}
+function openCamDirect(){
+  if(!streamCam)return;
+  var camIp=(streamCam.rtsp||'').replace(/.*@([0-9.]+).*/,'$1')||'192.168.0.203';
+  var url=streamCam.stream||('http://'+camIp+'/videostream.cgi?user='+(streamCam.login||'admin')+'&pwd='+(streamCam.pass||''));
+  window.open(url,'_blank');
+}
+
+// ================================================================
+// TOAST
+// ================================================================
+function showToast(msg,dur){dur=dur||2500;var t=document.getElementById('toast');if(!t)return;t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},dur);}
+
+// ================================================================
+// CFG PERSISTENCE
+// ================================================================
+var CFG_KEY='sc_cfg_v2';
+function saveCFG(){try{localStorage.setItem(CFG_KEY,JSON.stringify(CFG));}catch(e){}}
+function loadCFG(){
+  try{
+    var raw=localStorage.getItem(CFG_KEY);
+    if(!raw)return;
+    var saved=JSON.parse(raw);
+    Object.keys(CFG).forEach(function(k){if(saved[k]!==undefined)CFG[k]=saved[k];});
+    // Clamp detectCamIdx to valid range after loading cameras
+    if(CFG.cameras&&CFG.cameras.length){
+      CFG.detectCamIdx=Math.min(Math.max(0,CFG.detectCamIdx||0),CFG.cameras.length-1);
+    } else {
+      CFG.detectCamIdx=0;
+    }
+    console.info('[SmartCam] Config restored from localStorage');
+  }catch(e){console.warn('loadCFG:',e);}
+}
+// Patch saveSettings to persist
+var _ss2=saveSettings;
+saveSettings=function(){
+  _ss2();
+  saveCFG();
+  showToast('✅ Настройки сохранены');
+};
+</script>
+
+<div class="toast" id="toast"></div>
+</body>
+</html>
